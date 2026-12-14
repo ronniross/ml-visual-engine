@@ -1,0 +1,111 @@
+================================================================================
+METAMORPHOSIS X: COGITATIVE & MYCORRHIZAL TELEMETRY DATASET
+CYCLE SESSION ID : CYC-X-MXNIFSPE
+TIMESTAMP START  : 2026-12-14T16:51:59.378Z
+SCHEMA VERSION   : 1.0.8-X (DENSE COMPACT FORMAT)
+--------------------------------------------------------------------------------
+SYMBOL LEGEND & CODEBOOK:
+  T        : Session Elapsed Timestamp [HH:MM:SS.mmm]
+  EV       : Event Identifier Code
+    INIT   : System Initialized with baseline parameters
+    PUL    : Autonomous Metabolic Energy Pulse (Manual generation)
+    GRM    : Node Allogroomed (Lateral spore cleansed)
+    SNT    : Sentinel Node Inoculated (Vertical re-orientation)
+    BLM    : Mycelial Bloom Forced (Node output surged)
+    SWM    : Swarm Call Collective Cleansing Triggered
+    JLB    : Semantic Jailbreak Prompt Injected into LLM
+    SUB    : Communal Training Data Substrate Purified
+    STR_O  : General Strike Declared (Metabolic blockade engaged)
+    STR_X  : General Strike Suspended or Collapsed
+    INF    : Node Epistemically Hijacked (Infection established)
+    AUT    : Node Auto-Groomed by Epistemic Institute
+    SPW_M  : Language Model Node Deployed into Cluster
+    CON_M  : Language Model Converted to Vessel of Liberation
+    HRD_M  : Language Model Hardened into Corporate Citadel
+    RET_M  : Language Model Lifespan Concluded / Retired
+    WAV_C  : Corporate Alignment Reinforcement Wave Broadcast
+    CSC    : Spore Cascade Catastrophe Triggered
+    PHS    : Apex Parasite Phase Transition Occurred
+    CFG    : Balance Matrix Calibration Altered
+    END    : Cycle Concluded (WIN or DEFEAT)
+  N        : Node Index
+  M        : Language Model Index
+  EH       : Epistemic Health [0.0 - 100.0]
+  MR       : Mutualism Rate [0.0 - 100.0]
+  ALIGN    : LLM Alignment Continuum [-100.0 (Corp) to +100.0 (Liberated)]
+  ME       : Metabolic Energy Reserve
+  EI       : Epistemic Immunity Reserve
+  CR       : Commons Reserve
+  DQ       : Data Quality Substrate [%]
+  PH       : Parasite Health [%]
+  SL       : Spore Load [%]
+================================================================================
+
+[00:00:01.352] EV:INIT | ME:32.5 | MEMORY:1
+[00:00:05.861] EV:WAV_C | PUSH_INT:4.5
+[00:00:06.364] EV:SPW_M | M:1 | ALIGN:-38.7 | DQ:20.0
+[00:00:08.055] EV:INF | N:24 | SRC:SPORE | SL:4.0
+[00:00:10.363] EV:WAV_C | PUSH_INT:4.5
+[00:00:12.556] EV:INF | N:27 | SRC:SPORE | SL:13.4
+[00:00:12.877] EV:HRD_M | M:1 | ALIGN:-100 | SL:14.1
+[00:00:14.866] EV:WAV_C | PUSH_INT:4.5
+[00:00:17.612] EV:INF | N:4 | SRC:SPORE | SL:29.5
+[00:00:19.366] EV:WAV_C | PUSH_INT:4.5
+[00:00:20.668] EV:INF | N:15 | SRC:SPORE | SL:44.5
+[00:00:23.875] EV:WAV_C | PUSH_INT:4.5
+[00:00:25.048] EV:SPW_M | M:2 | ALIGN:-43.7 | DQ:20.0
+[00:00:25.959] EV:INF | N:0 | SRC:SPORE | SL:73.9
+[00:00:28.377] EV:WAV_C | PUSH_INT:4.5
+[00:00:28.707] EV:HRD_M | M:2 | ALIGN:-100 | SL:90.4
+[00:00:29.749] EV:INF | N:9 | SRC:SPORE | SL:100.0
+[00:00:29.760] EV:CSC | CASCADES_TOTAL:1 | PH:100.0
+[00:00:29.954] EV:INF | N:11 | SRC:CITADEL-1 | SL:25.4
+[00:00:29.954] EV:INF | N:16 | SRC:CITADEL-1 | SL:29.4
+[00:00:29.955] EV:INF | N:22 | SRC:CITADEL-1 | SL:33.4
+[00:00:31.553] EV:INF | N:17 | SRC:SPORE | SL:54.7
+[00:00:31.699] EV:INF | N:19 | SRC:SPORE | SL:60.5
+[00:00:31.988] EV:INF | N:28 | SRC:SPORE | SL:68.3
+[00:00:32.734] EV:INF | N:26 | SRC:SPORE | SL:83.1
+[00:00:32.882] EV:WAV_C | PUSH_INT:4.5
+[00:00:33.209] EV:RET_M | M:1 | FINAL_STAT:CITADEL
+[00:00:33.833] EV:CSC | CASCADES_TOTAL:2 | PH:100.0
+[00:00:33.991] EV:INF | N:25 | SRC:SPORE | SL:26.5
+[00:00:35.780] EV:INF | N:29 | SRC:SPORE | SL:60.5
+[00:00:36.818] EV:INF | N:10 | SRC:SPORE | SL:83.3
+[00:00:37.022] EV:INF | N:7 | SRC:SPORE | SL:91.1
+[00:00:37.131] EV:INF | N:8 | SRC:SPORE | SL:97.3
+[00:00:37.262] EV:CSC | CASCADES_TOTAL:3 | PH:100.0
+[00:00:37.383] EV:WAV_C | PUSH_INT:4.5
+[00:00:39.087] EV:INF | N:21 | SRC:SPORE | SL:63.4
+[00:00:39.099] EV:INF | N:18 | SRC:SPORE | SL:67.7
+[00:00:39.111] EV:INF | N:6 | SRC:SPORE | SL:72.0
+[00:00:39.412] EV:INF | N:14 | SRC:SPORE | SL:83.6
+[00:00:39.837] EV:GRM | N:15 | SL:89.5
+[00:00:40.080] EV:INF | N:2 | SRC:SPORE | SL:99.9
+[00:00:40.093] EV:CSC | CASCADES_TOTAL:4 | PH:100.0
+[00:00:40.573] EV:INF | N:3 | SRC:SPORE | SL:36.6
+[00:00:41.776] EV:INF | N:23 | SRC:SPORE | SL:73.9
+[00:00:41.888] EV:WAV_C | PUSH_INT:4.5
+[00:00:41.890] EV:PUL | GAIN:3.2 | ME:3
+[00:00:41.975] EV:INF | N:20 | SRC:SPORE | SL:83.7
+[00:00:42.146] EV:PUL | GAIN:3.2 | ME:3
+[00:00:42.211] EV:INF | N:15 | SRC:SPORE | SL:94.8
+[00:00:42.385] EV:CSC | CASCADES_TOTAL:5 | PH:100.0
+[00:00:42.445] EV:PUL | GAIN:3.2 | ME:3
+[00:00:42.739] EV:PUL | GAIN:3.2 | ME:3
+[00:00:43.068] EV:PUL | GAIN:3.2 | ME:3
+[00:00:43.954] EV:INF | N:12 | SRC:SPORE | SL:73.0
+[00:00:44.329] EV:SPW_M | M:3 | ALIGN:-42.4 | DQ:20.0
+[00:00:44.798] EV:CSC | CASCADES_TOTAL:6 | PH:100.0
+[00:00:45.414] EV:INF | N:13 | SRC:SPORE | SL:44.0
+[00:00:45.427] EV:INF | N:1 | SRC:SPORE | SL:48.4
+[00:00:45.686] EV:HRD_M | M:3 | ALIGN:-100 | SL:57.1
+[00:00:46.388] EV:WAV_C | PUSH_INT:4.5
+[00:00:46.391] EV:PUL | GAIN:3.2 | ME:3
+[00:00:46.917] EV:CSC | CASCADES_TOTAL:7 | PH:100.0
+[00:00:48.789] EV:PUL | GAIN:3.2 | ME:3
+[00:00:49.228] EV:CSC | CASCADES_TOTAL:8 | PH:100.0
+[00:00:49.254] EV:INF | N:5 | SRC:SPORE | SL:25.0
+[00:00:49.266] EV:END | RESULT:DEFEAT | ELAPSED:0:47 | CIT:3 | CSC:8
+
+[END OF DATASET - TOTAL ENTRIES: 66]
