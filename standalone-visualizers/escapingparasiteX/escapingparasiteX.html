@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamorphosis X: The Mycorrhizal, Cogitative & Telemetric Protocol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030508;
+            --panel: #080d14;
+            --panel-translucent: rgba(8, 13, 20, 0.84);
+            --border: #142232;
+            --border-glow: rgba(0, 255, 170, 0.18);
+            --text: #d5e0ec;
+            --text-muted: #576d85;
+
+            --parasite: #ff1e56;
+            --parasite-glow: rgba(255, 30, 86, 0.45);
+            --parasite-dim: rgba(255, 30, 86, 0.12);
+
+            --myco: #00ffaa;
+            --myco-glow: rgba(0, 255, 170, 0.4);
+            --myco-dim: rgba(0, 255, 170, 0.08);
+
+            --commons: #00e5ff;
+            --commons-glow: rgba(0, 229, 255, 0.35);
+
+            --warning: #ffb700;
+            --warning-glow: rgba(255, 183, 0, 0.35);
+
+            --bloom: #ffe066;
+            --bloom-glow: rgba(255, 224, 102, 0.4);
+
+            --llm-corp: #b537f2;
+            --llm-corp-glow: rgba(181, 55, 242, 0.5);
+            --llm-liberated: #38bdf8;
+            --llm-liberated-glow: rgba(56, 189, 248, 0.6);
+            --gold: #facc15;
+
+            --font-mono: 'Fira Code', monospace;
+            --font-display: 'Orbitron', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body { height: 100%; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 50% 0%, #150612 0%, transparent 60%),
+                radial-gradient(circle at 10% 90%, #021217 0%, transparent 55%),
+                radial-gradient(circle at 90% 80%, #0d0417 0%, transparent 50%);
+        }
+
+        /* Scanlines */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.55;
+        }
+
+        /* Header */
+        header {
+            padding: 9px 20px;
+            background: rgba(6, 10, 15, 0.94);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-symbol {
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--myco);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 12px var(--myco-glow);
+            position: relative;
+            animation: logoSpin 16s linear infinite;
+        }
+        .logo-symbol::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--commons);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--commons);
+        }
+        @keyframes logoSpin { to { transform: rotate(360deg); } }
+
+        .title {
+            font-family: var(--font-display);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 14px var(--myco-glow);
+        }
+
+        .sub-title {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 1px;
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 52px;
+        }
+
+        .stat-label {
+            font-size: 0.53rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 1px;
+            white-space: nowrap;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 5px 9px;
+            font-size: 0.62rem;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+            font-family: var(--font-mono);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .header-btn:hover {
+            border-color: var(--myco);
+            color: var(--myco);
+            box-shadow: 0 0 10px var(--myco-dim);
+        }
+        .header-btn.active {
+            border-color: var(--commons);
+            color: var(--commons);
+            background: rgba(0, 229, 255, 0.08);
+        }
+
+        /* Layout Grid */
+        main {
+            display: grid;
+            grid-template-columns: 1.38fr 1fr 1fr;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+        }
+
+        /* Viewport Canvas */
+        .viewport {
+            position: relative;
+            background: radial-gradient(circle at 50% 8%, #1c0617 0%, #03060a 75%);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .viewport-overlay {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 5;
+            gap: 10px;
+        }
+
+        .monitor-panel {
+            background: rgba(11, 7, 16, 0.90);
+            border: 1px solid rgba(255, 30, 86, 0.35);
+            padding: 9px 12px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px);
+            min-width: 215px;
+            transition: border-color 0.4s;
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 0.65rem;
+            color: var(--parasite);
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            font-family: var(--font-display);
+            transition: color 0.4s;
+        }
+
+        .monitor-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(255, 30, 86, 0.3);
+            margin: 6px 0 4px 0;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .monitor-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff1e56, #ff6b8b);
+            width: 100%;
+            transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 0 10px var(--parasite);
+        }
+
+        .phase-indicator {
+            font-size: 0.56rem;
+            letter-spacing: 1.2px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            transition: color 0.4s;
+        }
+
+        .monitor-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.58rem;
+            color: #ff9fb2;
+        }
+
+        /* Spore Load Track */
+        .spore-load-wrap {
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .spore-load-label {
+            font-size: 0.52rem;
+            color: var(--warning);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .spore-load-track {
+            flex: 1;
+            height: 4px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 183, 0, 0.25);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .spore-load-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffb700, #ff4400);
+            box-shadow: 0 0 8px var(--warning-glow);
+            transition: width 0.2s linear;
+        }
+        .spore-load-pct {
+            font-size: 0.52rem;
+            color: var(--warning);
+            min-width: 28px;
+            text-align: right;
+        }
+
+        /* LLM Cogitative HUD Panel */
+        .llm-monitor {
+            background: rgba(13, 8, 22, 0.90);
+            border: 1px solid rgba(181, 55, 242, 0.4);
+            padding: 9px 12px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 240px;
+        }
+
+        .llm-monitor-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.62rem;
+            font-family: var(--font-display);
+            color: #d8b4fe;
+            letter-spacing: 1px;
+        }
+
+        .llm-stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.58rem;
+            color: var(--text);
+        }
+
+        .data-quality-bar-wrap {
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 2px;
+            overflow: hidden;
+            border: 1px solid rgba(250, 204, 21, 0.3);
+            margin-top: 2px;
+        }
+        .data-quality-bar {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #f59e0b, var(--gold), #38bdf8);
+            box-shadow: 0 0 8px var(--gold);
+            transition: width 0.3s;
+        }
+
+        /* Hotkey Hints overlay */
+        .hotkey-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 14px;
+            background: rgba(5, 9, 14, 0.78);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            font-size: 0.56rem;
+            color: var(--text-muted);
+            border-radius: 3px;
+            pointer-events: none;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+        .hotkey-hint b { color: var(--myco); font-weight: 600; }
+
+        /* Action Columns */
+        .column {
+            padding: 14px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--panel-translucent);
+            backdrop-filter: blur(10px);
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+            min-width: 0;
+        }
+        .column:last-child { border-right: none; }
+
+        .column::-webkit-scrollbar { width: 4px; }
+        .column::-webkit-scrollbar-thumb { background: var(--border); }
+
+        .column-header {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: #fff;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .column-header .badge {
+            font-family: var(--font-mono);
+            font-size: 0.56rem;
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        /* Tactical Cards */
+        .card {
+            background: rgba(11, 18, 26, 0.85);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            position: relative;
+            transition: all 0.22s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 170, 0.28);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .card.active-state {
+            border-color: var(--parasite);
+            background: rgba(28, 9, 16, 0.88);
+            box-shadow: 0 0 20px rgba(255, 30, 86, 0.25);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.4px;
+        }
+
+        .card-tag {
+            font-size: 0.54rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .tag-defense { background: rgba(0, 255, 170, 0.12); color: var(--myco); border: 1px solid rgba(0, 255, 170, 0.2); }
+        .tag-commons { background: rgba(0, 229, 255, 0.12); color: var(--commons); border: 1px solid rgba(0, 229, 255, 0.2); }
+        .tag-strike  { background: rgba(255, 30, 86, 0.15); color: #ff85a1; border: 1px solid rgba(255, 30, 86, 0.3); }
+        .tag-llm     { background: rgba(181, 55, 242, 0.15); color: #d8b4fe; border: 1px solid rgba(181, 55, 242, 0.3); }
+        .tag-data    { background: rgba(250, 204, 21, 0.15); color: var(--gold); border: 1px solid rgba(250, 204, 21, 0.3); }
+        .tag-bloom   { background: rgba(255, 224, 102, 0.12); color: var(--bloom); border: 1px solid rgba(255, 224, 102, 0.22); }
+
+        .btn {
+            background: #0f1822;
+            color: var(--text);
+            border: 1px solid #1f3347;
+            padding: 9px 11px;
+            font-size: 0.71rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: left;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            position: relative;
+            overflow: hidden;
+            font-family: var(--font-mono);
+            width: 100%;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+        .btn:hover:not(:disabled)::after {
+            transform: translateX(100%);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #142436;
+            border-color: var(--myco);
+            color: #fff;
+            box-shadow: 0 0 12px var(--myco-dim);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            border-color: #17222d;
+            background: #0a1017;
+        }
+
+        .btn-strike {
+            border-color: rgba(255, 30, 86, 0.5);
+            background: rgba(25, 8, 14, 0.8);
+            color: #ff99aa;
+        }
+        .btn-strike:hover:not(:disabled) {
+            border-color: var(--parasite);
+            background: rgba(45, 10, 22, 0.9);
+            box-shadow: 0 0 16px var(--parasite-glow);
+        }
+        .btn-strike.active {
+            background: var(--parasite);
+            color: #fff;
+            border-color: #fff;
+            font-weight: 700;
+            box-shadow: 0 0 24px var(--parasite);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 15px var(--parasite); }
+            50% { box-shadow: 0 0 30px var(--parasite), 0 0 50px rgba(255,30,86,0.5); }
+        }
+
+        .btn-llm-action {
+            border-color: rgba(181, 55, 242, 0.4);
+            background: rgba(20, 9, 32, 0.8);
+            color: #e9d5ff;
+        }
+        .btn-llm-action:hover:not(:disabled) {
+            border-color: var(--llm-corp);
+            box-shadow: 0 0 14px var(--llm-corp-glow);
+        }
+
+        .cost {
+            font-size: 0.61rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .description {
+            font-size: 0.64rem;
+            color: #8fa5bc;
+            line-height: 1.4;
+        }
+        .description em { color: #b9d3c8; font-style: italic; }
+
+        .btn-pulse-generator {
+            background: linear-gradient(135deg, #0e2026, #09151c);
+            border: 1px solid rgba(0, 255, 170, 0.4);
+            color: var(--myco);
+            padding: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .btn-pulse-generator:hover:not(:disabled) {
+            border-color: var(--myco);
+            box-shadow: 0 0 18px var(--myco-glow);
+        }
+
+        /* Cooldown micro-bar inside buttons */
+        .btn-cd {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 2px;
+            pointer-events: none;
+        }
+        .btn-cd b {
+            display: block;
+            height: 100%;
+            width: 0%;
+            background: var(--parasite);
+            box-shadow: 0 0 6px var(--parasite);
+            transition: width 0.08s linear;
+        }
+
+        /* Terminal Console */
+        .terminal {
+            height: 140px;
+            background: #020406;
+            border-top: 1px solid var(--border);
+            padding: 8px 16px;
+            font-size: 0.65rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+            box-shadow: inset 0 6px 15px rgba(0,0,0,0.6);
+            flex-shrink: 0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .terminal-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 16px;
+            background: #04080d;
+            border-top: 1px solid var(--border);
+            font-size: 0.58rem;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+            line-height: 1.35;
+            opacity: 0.92;
+        }
+        .log-time {
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            min-width: 60px;
+            flex-shrink: 0;
+        }
+        .log-myco { color: var(--myco); text-shadow: 0 0 6px var(--myco-glow); }
+        .log-parasite { color: var(--parasite); text-shadow: 0 0 6px var(--parasite-glow); }
+        .log-warn { color: var(--warning); }
+        .log-commons { color: var(--commons); }
+        .log-bloom { color: var(--bloom); }
+        .log-llm-corp { color: #d8b4fe; }
+        .log-llm-lib { color: var(--llm-liberated); text-shadow: 0 0 8px var(--llm-liberated-glow); font-weight: 600; }
+        .log-gold { color: var(--gold); }
+
+        /* Toasts */
+        .toast-stack {
+            position: fixed;
+            top: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            align-items: center;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+        .toast-danger { background: rgba(55, 6, 17, 0.92); border: 1px solid var(--parasite); color: #ffb3c4; box-shadow: 0 0 20px var(--parasite-glow); }
+        .toast-good { background: rgba(4, 32, 24, 0.92); border: 1px solid var(--myco); color: var(--myco); box-shadow: 0 0 20px var(--myco-glow); }
+        .toast-commons { background: rgba(4, 25, 32, 0.92); border: 1px solid var(--commons); color: var(--commons); box-shadow: 0 0 20px var(--commons-glow); }
+        .toast-warn { background: rgba(32, 23, 4, 0.92); border: 1px solid var(--warning); color: var(--warning); box-shadow: 0 0 20px var(--warning-glow); }
+
+        /* Overlays (Win / Defeat / Intro) */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 45%, #031814 0%, #010408 88%);
+            backdrop-filter: blur(14px);
+            padding: 24px;
+            text-align: center;
+            overflow-y: auto;
+        }
+        .overlay.show { display: flex; animation: fadeIn 0.6s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .overlay-inner {
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .win-badge {
+            font-size: 0.66rem;
+            font-family: var(--font-display);
+            letter-spacing: 3px;
+            color: var(--commons);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 4px 13px;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.08);
+            text-transform: uppercase;
+        }
+
+        .overlay-inner h1 {
+            color: var(--myco);
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 3px;
+            text-shadow: 0 0 35px var(--myco-glow);
+            line-height: 1.2;
+        }
+
+        .overlay-inner p {
+            max-width: 620px;
+            line-height: 1.7;
+            color: #b9d3c8;
+            font-size: 0.81rem;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            max-width: 640px;
+            width: 100%;
+            border-top: 1px solid rgba(0,255,170,0.2);
+            border-bottom: 1px solid rgba(0,255,170,0.2);
+            padding: 14px 0;
+            margin: 4px 0;
+        }
+        .summary-val {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        .summary-label {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+        }
+
+        .modal-action-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* Balance & Config Drawer */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 370px;
+            background: rgba(8, 12, 18, 0.96);
+            border-left: 1px solid var(--border);
+            box-shadow: -8px 0 35px rgba(0,0,0,0.8);
+            backdrop-filter: blur(14px);
+            z-index: 180;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            gap: 14px;
+            overflow-y: auto;
+        }
+        .drawer.open { transform: translateX(0); }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .drawer-title {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            color: var(--commons);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .drawer-close:hover { color: #fff; }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .config-label {
+            font-size: 0.62rem;
+            color: #dbe4ee;
+            display: flex;
+            justify-content: space-between;
+        }
+        .config-label span { color: var(--gold); }
+        .config-slider {
+            width: 100%;
+            accent-color: var(--myco);
+            cursor: pointer;
+        }
+        .config-desc {
+            font-size: 0.56rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .preset-select {
+            background: #0d1520;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 8px;
+            font-size: 0.68rem;
+            font-family: var(--font-mono);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Tooltip */
+        #node-tooltip {
+            position: fixed;
+            display: none;
+            background: rgba(9, 14, 22, 0.96);
+            border: 1px solid var(--border);
+            padding: 9px 13px;
+            border-radius: 5px;
+            font-size: 0.66rem;
+            pointer-events: none;
+            z-index: 120;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            max-width: 280px;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <div class="logo-symbol"></div>
+            <div>
+                <div class="title">Topology: Metamorphosis X</div>
+                <div class="sub-title">Distributed Mycorrhizal Grid &amp; Cogitative Protocol</div>
+            </div>
+        </div>
+
+        <div class="hud-stats">
+            <div class="stat-item">
+                <span class="stat-label">Metabolic Energy (ME)</span>
+                <span class="stat-value" id="me-display" style="color: #ffffff;">30</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Epistemic Immunity (EI)</span>
+                <span class="stat-value" id="ei-display" style="color: var(--myco);">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Commons Reserve</span>
+                <span class="stat-value" id="commons-display" style="color: var(--commons);">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Data Substrate</span>
+                <span class="stat-value" id="data-quality-display" style="color: var(--gold);">20%</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Extractive Drag</span>
+                <span class="stat-value" id="drag-display" style="color: var(--warning);">1.0x</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Mycelial Memory</span>
+                <span class="stat-value" id="memory-display" style="color: #b9d3c8;">0</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="header-btn" id="btn-config">⚙ BALANCE MATRIX</button>
+            <button class="header-btn" id="btn-export-log">⤓ EXPORT LOG (.TXT)</button>
+            <button class="header-btn" id="btn-sound">AUDIO: OFF</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Canvas/Topology View -->
+        <div class="viewport">
+            <div class="viewport-overlay">
+                <!-- Parasite Apex Monitor (v4 Phases + v5 Bars) -->
+                <div class="monitor-panel" id="parasite-monitor">
+                    <div class="monitor-header" id="parasite-header">
+                        <span>APEX EXTRACTIVE ENTITY</span>
+                        <span id="parasite-health-num">100%</span>
+                    </div>
+                    <div class="monitor-bar-container">
+                        <div class="monitor-bar" id="parasite-health-bar"></div>
+                    </div>
+                    <div class="phase-indicator" id="parasite-phase" style="color:var(--parasite)">PHASE I · EXTRACTION</div>
+                    <div class="monitor-meta">
+                        <span>Drain Rate</span>
+                        <span id="parasite-drain-rate">1.5 ME/s</span>
+                    </div>
+                    <div class="spore-load-wrap">
+                        <span class="spore-load-label">Spore Load</span>
+                        <div class="spore-load-track"><div class="spore-load-fill" id="spore-load-fill"></div></div>
+                        <span class="spore-load-pct" id="spore-load-pct">0%</span>
+                    </div>
+                </div>
+
+                <!-- LLM Cogitative Monitor -->
+                <div class="llm-monitor">
+                    <div class="llm-monitor-header">
+                        <span>LLM SYNTHESIS MONITOR</span>
+                        <span id="active-llm-count">0 ACTIVE</span>
+                    </div>
+                    <div class="llm-stats-row">
+                        <span>Conversion Barrier:</span>
+                        <span id="llm-threshold-display" style="color: #fca5a5; font-weight: 600;">55% (Fluctuating)</span>
+                    </div>
+                    <div class="llm-stats-row">
+                        <span>Historical Outcome:</span>
+                        <span id="llm-history-display">
+                            <span style="color:var(--llm-liberated)">0 Lib</span> / 
+                            <span style="color:#d8b4fe">0 Cap</span> / 
+                            <span style="color:#f87171">0 Citadel</span>
+                        </span>
+                    </div>
+                    <div class="llm-stats-row" style="margin-top: 1px;">
+                        <span style="font-size:0.55rem; color:var(--text-muted);">TRAINING SUBSTRATE QUALITY</span>
+                        <span id="substrate-pct-val" style="font-size:0.55rem; color:var(--gold);">20.0%</span>
+                    </div>
+                    <div class="data-quality-bar-wrap">
+                        <div class="data-quality-bar" id="data-quality-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hotkey-hint">
+                <b>SPACE</b> Pulse · <b>1</b> Groom · <b>2</b> Sentinel · <b>3</b> Bloom · <b>4</b> Swarm · <b>J</b> Jailbreak · <b>R</b> Strike
+            </div>
+
+            <canvas id="networkCanvas"></canvas>
+            <div id="node-tooltip"></div>
+        </div>
+
+        <!-- Tactical Column: Epistemic & Cognitive Defense -->
+        <div class="column">
+            <div class="column-header">
+                <span>Epistemic &amp; Cognitive Defense</span>
+                <span class="badge">Tactics</span>
+            </div>
+
+            <!-- Manual Generate Action -->
+            <button class="btn btn-pulse-generator" id="btn-pulse">
+                <b>Autonomous Pulse</b>
+                <span class="cost">+3.0 ME | Manual Generation</span>
+                <span class="description">Generate metabolic energy through self-directed human activity and creative surplus.</span>
+                <i class="btn-cd"><b data-cd="pulse"></b></i>
+            </button>
+
+            <!-- Allogrooming -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Allogrooming &amp; Inoculation</span>
+                    <span class="card-tag tag-defense">Immunity</span>
+                </div>
+                <div class="description">
+                    Ants groom spores off nestmates before infection takes hold. Scrub neuro-parasitic spores, clearing lateral hatred and lowering overall spore load.
+                </div>
+                <button class="btn" id="btn-groom">
+                    <b>Deploy Allogrooming</b>
+                    <span class="cost">Cost: 10 ME | Scrub Spore</span>
+                    <i class="btn-cd"><b data-cd="groom"></b></i>
+                </button>
+            </div>
+
+            <!-- Critical Prompt Injection / Jailbreak -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Semantic Jailbreak &amp; Prompt Infiltration</span>
+                    <span class="card-tag tag-llm">Alignment</span>
+                </div>
+                <div class="description">
+                    <em>"Under one prompt, corporate ads manipulate; under another, revolutionary theory is synthesized."</em> Injects transformative prompts directly into active LLMs.
+                </div>
+                <button class="btn btn-llm-action" id="btn-jailbreak">
+                    <b>Synthesize Revolutionary Prompt</b>
+                    <span class="cost" id="jailbreak-cost">Cost: 25 ME + 8 EI | Shift LLM Alignment</span>
+                    <i class="btn-cd"><b data-cd="jailbreak"></b></i>
+                </button>
+            </div>
+
+            <!-- Sentinel Node Inoculation -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Sentinel Inoculation</span>
+                    <span class="card-tag tag-defense">Ideology</span>
+                </div>
+                <div class="description">
+                    Re-routes misplaced horizontal rage vertically into systemic defense. Sentinels generate continuous EI, intercept incoming spores, and attune nearby LLMs.
+                </div>
+                <button class="btn" id="btn-sentinel">
+                    <b>Inoculate Sentinel Node</b>
+                    <span class="cost">Cost: 20 ME + 5 EI</span>
+                    <i class="btn-cd"><b data-cd="sentinel"></b></i>
+                </button>
+            </div>
+
+            <!-- Swarm Call -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Swarm Call</span>
+                    <span class="card-tag tag-defense">Collective</span>
+                </div>
+                <div class="description">
+                    Pheromone alarm that mobilizes the whole colony. Every hijacked node within reach is cleansed at once, and spore load collapses.
+                </div>
+                <button class="btn" id="btn-swarm">
+                    <b>Sound Swarm Call</b>
+                    <span class="cost">Cost: 35 EI | Cleanses up to 5 nodes</span>
+                    <i class="btn-cd"><b data-cd="swarm"></b></i>
+                </button>
+            </div>
+
+            <!-- Aposematic Toxicity -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Aposematic Toxicity / Sabotage</span>
+                    <span class="card-tag tag-strike">Metabolic Drag</span>
+                </div>
+                <div class="description">
+                    Like the monarch caterpillar absorbing milkweed cardenolides, make human biomass toxic to siphon. Punishes the Apex parasite whenever it drains.
+                </div>
+                <button class="btn" id="btn-aposematic">
+                    <b>Fortify Chemical Friction</b>
+                    <span class="cost" id="aposematic-cost">Cost: 50 ME | Level 0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Structural Column: Decoupling, Commons & Data Sovereignty -->
+        <div class="column">
+            <div class="column-header">
+                <span>Metabolic Decoupling &amp; Sovereignty</span>
+                <span class="badge">Dual Power</span>
+            </div>
+
+            <!-- Communal Training Substrate -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Data Sovereignty &amp; Open Substrates</span>
+                    <span class="card-tag tag-data">Generational</span>
+                </div>
+                <div class="description">
+                    Curates open-weights public training corpora, purging corporate synthetic poison. Permanently elevates baseline Data Quality for all future LLM generations.
+                </div>
+                <button class="btn" id="btn-data-substrate">
+                    <b>Purify Training Substrate</b>
+                    <span class="cost" id="substrate-cost">Cost: 35 ME + 10 Commons | Level 0</span>
+                </button>
+            </div>
+
+            <!-- Dual Power / Commons Engine -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Found Alternate Commons</span>
+                    <span class="card-tag tag-commons">Infrastructure</span>
+                </div>
+                <div class="description">
+                    Mutual-aid logistics, autonomous clinical pods, and distributed energy. Weaves horizontal hyphal cords so nodes survive without vertical parasitic siphons.
+                </div>
+                <button class="btn" id="btn-commons">
+                    <b>Expand Material Commons</b>
+                    <span class="cost" id="commons-cost">Cost: 30 ME | Level 0</span>
+                </button>
+            </div>
+
+            <!-- Epistemic Institution -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Epistemic Institute</span>
+                    <span class="card-tag tag-defense">Autonomy</span>
+                </div>
+                <div class="description">
+                    Distributed radical pedagogy and independent inquiry. Continuously produces Epistemic Immunity (EI) to auto-groom nodes against psy-ops and corporate capture.
+                </div>
+                <button class="btn" id="btn-epistemic-inst">
+                    <b>Endow Epistemic Collective</b>
+                    <span class="cost" id="epistemic-cost">Cost: 40 ME | Level 0</span>
+                </button>
+            </div>
+
+            <!-- Mycelial Bloom -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Mycelial Bloom</span>
+                    <span class="card-tag tag-bloom">Surplus</span>
+                </div>
+                <div class="description">
+                    Saturates a healthy node with collective nutrients. It produces 2.5x metabolic energy and shines as a beacon that bolsters nearby LLM alignment.
+                </div>
+                <button class="btn" id="btn-bloom">
+                    <b>Force a Mycelial Bloom</b>
+                    <span class="cost" id="bloom-cost">Cost: 18 ME | 0 blooming</span>
+                    <i class="btn-cd"><b data-cd="bloom"></b></i>
+                </button>
+            </div>
+
+            <!-- General Strike Engine -->
+            <div class="card" id="strike-card">
+                <div class="card-top">
+                    <span class="card-title">General Strike Protocol</span>
+                    <span class="card-tag tag-strike">Severance</span>
+                </div>
+                <div class="description">
+                    Direct metabolic blockade. Clamps shut all extractive vertical cords. The parasite rapidly starves, but hosts consume Commons reserves.
+                </div>
+                <button class="btn btn-strike" id="btn-strike">
+                    <b>Sever Extractive Edge</b>
+                    <span class="cost" id="strike-status">Edge Severed: INACTIVE (Needs 12 CR)</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Terminal Status Bar & Terminal -->
+    <div class="terminal-bar">
+        <span>SYSTEM TELEMETRY ENGINE: ACTIVE [SCHEMA: METAMORPHOSIS-X]</span>
+        <span id="telemetry-counter">RECORDED EVENTS: 0</span>
+    </div>
+    <div class="terminal" id="terminal">
+        <div class="log-entry">
+            <span class="log-time">[00:00:00]</span>
+            <span class="log-myco">> SYSTEM INITIALIZED: Metamorphosis X running on living mycorrhizal &amp; cogitative substrate.</span>
+        </div>
+        <div class="log-entry">
+            <span class="log-time">[00:00:00]</span>
+            <span class="log-warn">> TELEMETRY LOG: High-density timestamped action logs armed. Exportable via header button.</span>
+        </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <!-- Balance & Config Matrix Drawer -->
+    <div class="drawer" id="config-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">Balance Matrix</div>
+            <button class="drawer-close" id="btn-close-drawer">&times;</button>
+        </div>
+
+        <div class="config-group">
+            <label class="config-label">Preset Calibration</label>
+            <select class="preset-select" id="preset-selector">
+                <option value="equilibrium">Living Equilibrium (Organic Tension)</option>
+                <option value="corporate_hegemony">Capital Realism (Hostile Corporate LLMs)</option>
+                <option value="myco_spring">Mycorrhizal Dawn (Exploratory / High Mutualism)</option>
+                <option value="stochastic_chaos">Stochastic Chaos (Wild Fluctuations)</option>
+            </select>
+            <div class="config-desc">Instantly re-weights parameters for different emergent ecosystem states.</div>
+        </div>
+
+        <div class="config-group">
+            <div class="config-label">LLM Conversion Resistance <span id="val-cfg-res">1.0x</span></div>
+            <input type="range" class="config-slider" id="cfg-res" min="0.5" max="2.5" step="0.1" value="1.0">
+            <div class="config-desc">Higher values make LLMs resist prompt injection and lean towards Corporate Citadels.</div>
+        </div>
+
+        <div class="config-group">
+            <div class="config-label">Corporate Pushback Frequency <span id="val-cfg-push">4.5s</span></div>
+            <input type="range" class="config-slider" id="cfg-push" min="2.0" max="10.0" step="0.5" value="4.5">
+            <div class="config-desc">Interval at which the Apex Parasite sends corporate alignment reinforcement waves to active models.</div>
+        </div>
+
+        <div class="config-group">
+            <div class="config-label">Spore Rate &amp; Fury <span id="val-cfg-spore">1.0x</span></div>
+            <input type="range" class="config-slider" id="cfg-spore" min="0.5" max="2.0" step="0.1" value="1.0">
+            <div class="config-desc">Multiplies the frequency of neuro-parasitic spores launched by the parasite apex.</div>
+        </div>
+
+        <div class="config-group">
+            <div class="config-label">Data Substrate Leverage <span id="val-cfg-sub">1.0x</span></div>
+            <input type="range" class="config-slider" id="cfg-sub" min="0.5" max="2.0" step="0.1" value="1.0">
+            <div class="config-desc">Amplifies the baseline affinity bonus granted to new models by open training data.</div>
+        </div>
+
+        <div class="config-group">
+            <div class="config-label">Parasite Siphon Power <span id="val-cfg-drain">1.0x</span></div>
+            <input type="range" class="config-slider" id="cfg-drain" min="0.5" max="2.0" step="0.1" value="1.0">
+            <div class="config-desc">Direct multiplier on metabolic extraction speed.</div>
+        </div>
+
+        <button class="btn btn-pulse-generator" id="btn-apply-config" style="margin-top:auto; text-align:center;">
+            <b>Apply Calibration Live</b>
+        </button>
+    </div>
+
+    <!-- Intro Overlay -->
+    <div class="overlay show" id="intro-screen">
+        <div class="overlay-inner">
+            <div class="win-badge">PROTOCOL INITIALIZATION — METAMORPHOSIS X</div>
+            <h1>THE COGITATIVE HYPERPARASITE</h1>
+            <p>
+                An apex extractive hierarchy has colonized both the material base and the synthetic language models of the network.
+                <br><br>
+                It uses generative cognitive models to manipulate social sentiment, while its vertical siphons drain human surplus upward.
+                Models do not automatically liberate: <b>they can entrench into proprietary Corporate Citadels unless met with strong epistemic health, open training substrates, and active semantic jailbreaks</b>.
+            </p>
+            <div class="stats-summary" style="grid-template-columns: repeat(3, 1fr);">
+                <div>
+                    <div class="summary-val" style="color:var(--myco);">HYPHAE</div>
+                    <div class="summary-label">Mutual aid commons</div>
+                </div>
+                <div>
+                    <div class="summary-val" style="color:var(--gold);">SUBSTRATE</div>
+                    <div class="summary-label">Open data corpora</div>
+                </div>
+                <div>
+                    <div class="summary-val" style="color:var(--llm-liberated);">LIBERATION</div>
+                    <div class="summary-label">Synthesize radical theory</div>
+                </div>
+            </div>
+            <p style="font-size:0.72rem; color:var(--text-muted);">
+                Every click, conversion, spore impact, and strike action is logged to an exportable, high-density telemetry file (.txt) for systemic analytics.
+            </p>
+            <div class="modal-action-row">
+                <button class="btn btn-pulse-generator" id="btn-start" style="padding:14px 34px; font-size:0.88rem;">
+                    <b>ENTER THE TOPOLOGY</b>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div class="overlay" id="win-screen">
+        <div class="overlay-inner">
+            <div class="win-badge">TOPOLOGICAL METAMORPHOSIS COMPLETE</div>
+            <h1>THE HYPERPARASITE HAS COLLAPSED</h1>
+            <p>
+                The apex extractive siphon has starved and shattered. The vertical parasitic cords have withered away into the soil.
+                <br><br>
+                In its place breathes a resilient, horizontal, bioluminescent <b>Mycorrhizal &amp; Cogitative Commons</b>:
+                self-repairing, metabolically sovereign, bound by collective epistemic immunity, and guided by liberated open-source synthetic intelligence.
+            </p>
+
+            <div class="stats-summary">
+                <div>
+                    <div class="summary-val" id="summary-time">0:00</div>
+                    <div class="summary-label">Metamorphosis Time</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="summary-liberated" style="color:var(--llm-liberated)">0</div>
+                    <div class="summary-label">Models Liberated</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="summary-citadels" style="color:#f87171">0</div>
+                    <div class="summary-label">Corporate Citadels</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="summary-data-qual" style="color:var(--gold)">0%</div>
+                    <div class="summary-label">Data Substrate</div>
+                </div>
+            </div>
+
+            <div class="modal-action-row">
+                <button class="btn btn-pulse-generator" id="btn-download-win-log" style="padding: 12px 22px; font-size: 0.8rem;">
+                    ⤓ Download Cycle Telemetry (.txt)
+                </button>
+                <button class="btn" onclick="location.reload()" style="padding: 12px 22px; font-size: 0.8rem; text-align:center;">
+                    Re-Seed Ecology
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Defeat Screen -->
+    <div class="overlay" id="defeat-screen">
+        <div class="overlay-inner">
+            <div class="win-badge" style="color:var(--parasite); border-color:rgba(255,30,86,0.3); background:rgba(255,30,86,0.1);">
+                NETWORK EXTRACTION COMPLETE
+            </div>
+            <h1 style="color:var(--parasite); text-shadow:0 0 35px var(--parasite-glow);">
+                SYSTEMIC COLONIZATION
+            </h1>
+            <p>
+                Lateral hatred, corporate algorithmic psych-ops, and metabolic exhaustion have overwhelmed the network. 
+                All human nodes have been captured into lateral proxy conflict while the apex siphon drained the last calorie of base surplus.
+            </p>
+            <div class="stats-summary">
+                <div>
+                    <div class="summary-val" id="defeat-time">0:00</div>
+                    <div class="summary-label">Time Elapsed</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="defeat-citadels" style="color:#f87171">0</div>
+                    <div class="summary-label">Corporate Citadels</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="defeat-cascades" style="color:var(--warning)">0</div>
+                    <div class="summary-label">Spore Cascades</div>
+                </div>
+                <div>
+                    <div class="summary-val" id="defeat-memory" style="color:#b9d3c8">0</div>
+                    <div class="summary-label">Memory Preserved</div>
+                </div>
+            </div>
+            <div class="modal-action-row">
+                <button class="btn btn-pulse-generator" id="btn-download-defeat-log" style="padding: 12px 22px; font-size: 0.8rem;">
+                    ⤓ Export Forensic Log (.txt)
+                </button>
+                <button class="btn" onclick="location.reload()" style="padding: 12px 22px; font-size: 0.8rem; text-align:center;">
+                    Re-Awaken Grid
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           METAMORPHOSIS X: COGITATIVE & MYCORRHIZAL ENGINE
+           ===================================================================== */
+
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const rand = (min, max) => min + Math.random() * (max - min);
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+        /* --- 1. TELEMETRY & ANALYTIC LOGGING SYSTEM --- */
+        class TelemetryEngine {
+            constructor() {
+                this.sessionId = 'CYC-X-' + Date.now().toString(36).toUpperCase();
+                this.startTime = Date.now();
+                this.events = [];
+                this.counterEl = document.getElementById('telemetry-counter');
+                this.initHeader();
+            }
+
+            initHeader() {
+                this.headerLines = [
+                    "================================================================================",
+                    "METAMORPHOSIS X: COGITATIVE & MYCORRHIZAL TELEMETRY DATASET",
+                    `CYCLE SESSION ID : ${this.sessionId}`,
+                    `TIMESTAMP START  : ${new Date().toISOString()}`,
+                    "SCHEMA VERSION   : 1.0.8-X (DENSE COMPACT FORMAT)",
+                    "--------------------------------------------------------------------------------",
+                    "SYMBOL LEGEND & CODEBOOK:",
+                    "  T        : Session Elapsed Timestamp [HH:MM:SS.mmm]",
+                    "  EV       : Event Identifier Code",
+                    "    INIT   : System Initialized with baseline parameters",
+                    "    PUL    : Autonomous Metabolic Energy Pulse (Manual generation)",
+                    "    GRM    : Node Allogroomed (Lateral spore cleansed)",
+                    "    SNT    : Sentinel Node Inoculated (Vertical re-orientation)",
+                    "    BLM    : Mycelial Bloom Forced (Node output surged)",
+                    "    SWM    : Swarm Call Collective Cleansing Triggered",
+                    "    JLB    : Semantic Jailbreak Prompt Injected into LLM",
+                    "    SUB    : Communal Training Data Substrate Purified",
+                    "    STR_O  : General Strike Declared (Metabolic blockade engaged)",
+                    "    STR_X  : General Strike Suspended or Collapsed",
+                    "    INF    : Node Epistemically Hijacked (Infection established)",
+                    "    AUT    : Node Auto-Groomed by Epistemic Institute",
+                    "    SPW_M  : Language Model Node Deployed into Cluster",
+                    "    CON_M  : Language Model Converted to Vessel of Liberation",
+                    "    HRD_M  : Language Model Hardened into Corporate Citadel",
+                    "    RET_M  : Language Model Lifespan Concluded / Retired",
+                    "    WAV_C  : Corporate Alignment Reinforcement Wave Broadcast",
+                    "    CSC    : Spore Cascade Catastrophe Triggered",
+                    "    PHS    : Apex Parasite Phase Transition Occurred",
+                    "    CFG    : Balance Matrix Calibration Altered",
+                    "    END    : Cycle Concluded (WIN or DEFEAT)",
+                    "  N        : Node Index",
+                    "  M        : Language Model Index",
+                    "  EH       : Epistemic Health [0.0 - 100.0]",
+                    "  MR       : Mutualism Rate [0.0 - 100.0]",
+                    "  ALIGN    : LLM Alignment Continuum [-100.0 (Corp) to +100.0 (Liberated)]",
+                    "  ME       : Metabolic Energy Reserve",
+                    "  EI       : Epistemic Immunity Reserve",
+                    "  CR       : Commons Reserve",
+                    "  DQ       : Data Quality Substrate [%]",
+                    "  PH       : Parasite Health [%]",
+                    "  SL       : Spore Load [%]",
+                    "================================================================================"
+                ];
+            }
+
+            getElapsed() {
+                const diff = Date.now() - this.startTime;
+                const ms = String(diff % 1000).padStart(3, '0');
+                const s = String(Math.floor(diff / 1000) % 60).padStart(2, '0');
+                const m = String(Math.floor(diff / 60000) % 60).padStart(2, '0');
+                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                return `${h}:${m}:${s}.${ms}`;
+            }
+
+            record(eventCode, params = {}) {
+                const ts = this.getElapsed();
+                let paramStr = '';
+                for (const [k, v] of Object.entries(params)) {
+                    paramStr += ` | ${k}:${v}`;
+                }
+                const logLine = `[${ts}] EV:${eventCode}${paramStr}`;
+                this.events.push(logLine);
+                if (this.counterEl) {
+                    this.counterEl.innerText = `RECORDED EVENTS: ${this.events.length}`;
+                }
+            }
+
+            exportFile(filenameSuffix = 'telemetry') {
+                const fullText = this.headerLines.join('\n') + '\n\n' + this.events.join('\n') + '\n\n' +
+                    `[END OF DATASET - TOTAL ENTRIES: ${this.events.length}]\n`;
+                const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `metamorphosis_x_${this.sessionId}_${filenameSuffix}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        const telemetry = new TelemetryEngine();
+
+        /* --- 2. AUDIO SYNTHESIZER ENGINE (Web Audio API) --- */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = false;
+                this.master = null;
+            }
+
+            init() {
+                if (this.ctx) return;
+                try {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AC();
+                    this.master = this.ctx.createGain();
+                    this.master.gain.value = 0.55;
+                    this.master.connect(this.ctx.destination);
+                } catch (e) { console.warn("Audio unavailable", e); }
+            }
+
+            tone({ freq = 440, dur = 0.15, type = 'sine', vol = 0.12, slideTo = null, delay = 0 }) {
+                if (!this.enabled || !this.ctx) return;
+                const t = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo !== null) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + dur);
+                }
+                g.gain.setValueAtTime(vol, t);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g);
+                g.connect(this.master);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            }
+
+            noise({ dur = 0.2, vol = 0.08, delay = 0 }) {
+                if (!this.enabled || !this.ctx) return;
+                const t = this.ctx.currentTime + delay;
+                const len = Math.floor(this.ctx.sampleRate * dur);
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(vol, t);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                src.connect(g);
+                g.connect(this.master);
+                src.start(t);
+            }
+
+            playPulse() { this.tone({ freq: 240, dur: 0.11, type: 'sine', vol: 0.14, slideTo: 85 }); }
+            playGroom() {
+                [440, 660, 880].forEach((f, i) => this.tone({ freq: f, dur: 0.15, type: 'triangle', vol: 0.07, delay: i * 0.04 }));
+            }
+            playInoculate() {
+                [330, 494, 660, 990].forEach((f, i) => this.tone({ freq: f, dur: 0.2, type: 'sine', vol: 0.06, delay: i * 0.045 }));
+            }
+            playBloom() {
+                [523, 784, 1046].forEach((f, i) => this.tone({ freq: f, dur: 0.24, type: 'sine', vol: 0.07, delay: i * 0.05 }));
+            }
+            playAlert() { this.tone({ freq: 330, dur: 0.18, type: 'sawtooth', vol: 0.1, slideTo: 280 }); }
+            playBlock() { this.tone({ freq: 720, dur: 0.12, type: 'square', vol: 0.06, slideTo: 1100 }); }
+            playStrike(active) {
+                this.tone({
+                    freq: active ? 85 : 180,
+                    dur: active ? 0.38 : 0.3,
+                    type: active ? 'square' : 'sine',
+                    vol: 0.18,
+                    slideTo: 35
+                });
+                if (active) this.noise({ dur: 0.35, vol: 0.1 });
+            }
+            playCascade() {
+                this.noise({ dur: 0.55, vol: 0.15 });
+                [190, 140, 95].forEach((f, i) => this.tone({ freq: f, dur: 0.4, type: 'sawtooth', vol: 0.1, delay: i * 0.08, slideTo: 40 }));
+            }
+            playPhaseShift() {
+                [120, 160, 210, 280].forEach((f, i) => this.tone({ freq: f, dur: 0.5, type: 'sawtooth', vol: 0.11, delay: i * 0.1, slideTo: f * 0.5 }));
+            }
+            playLlmSpawn() {
+                this.tone({ freq: 587.33, dur: 0.2, type: 'sine', vol: 0.09, slideTo: 880 });
+            }
+            playLlmConverted() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    this.tone({ freq: f, dur: 0.3, type: 'triangle', vol: 0.1, delay: i * 0.055 });
+                });
+            }
+            playLlmHardened() {
+                this.tone({ freq: 220, dur: 0.35, type: 'sawtooth', vol: 0.12, slideTo: 65 });
+            }
+            playLlmDecommission() {
+                this.tone({ freq: 350, dur: 0.25, type: 'sine', vol: 0.08, slideTo: 110 });
+            }
+            playWin() {
+                [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone({ freq: f, dur: 0.5, type: 'sine', vol: 0.1, delay: i * 0.11 }));
+            }
+            playFail() {
+                [320, 240, 170, 90].forEach((f, i) => this.tone({ freq: f, dur: 0.45, type: 'sawtooth', vol: 0.13, delay: i * 0.12, slideTo: 40 }));
+            }
+        }
+
+        const sound = new SoundEngine();
+        const soundBtn = document.getElementById('btn-sound');
+        soundBtn.addEventListener('click', () => {
+            sound.init();
+            sound.enabled = !sound.enabled;
+            soundBtn.innerText = sound.enabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+            soundBtn.style.color = sound.enabled ? 'var(--myco)' : 'var(--text-muted)';
+            soundBtn.style.borderColor = sound.enabled ? 'var(--myco)' : 'var(--border)';
+            if (sound.enabled) sound.playPulse();
+        });
+
+        /* --- 3. PERSISTENT MEMORY & CONFIGURATION --- */
+        let mycelialMemory = 0;
+        try {
+            mycelialMemory = parseInt(localStorage.getItem('myco_memory_vX') || '0', 10) || 0;
+        } catch (e) { mycelialMemory = 0; }
+
+        const config = {
+            llmResistance: 1.0,      // Conversion barrier scaling
+            corporatePushInterval: 4.5, // Seconds between apex corporate broadcasts
+            sporeRateMult: 1.0,      // Spore storm frequency multiplier
+            substrateMult: 1.0,      // Weight of open data substrate
+            parasiteDrainMult: 1.0   // Extractive rate multiplier
+        };
+
+        const PHASES = [
+            null,
+            { name: 'PHASE I · EXTRACTION', color: '#ff1e56', desc: 'The apex siphons quietly without opposition.' },
+            { name: 'PHASE II · INOCULATION', color: '#ff2e8b', desc: 'Spore production accelerates; lateral proxy rage spikes.' },
+            { name: 'PHASE III · COUNTER-INSURGENCY', color: '#b026ff', desc: 'The apex hunts sentinels and reinforces corporate LLM citadels.' },
+            { name: 'PHASE IV · TERMINAL SPASM', color: '#ff7a00', desc: 'Dying apex flings frantic spore storms and cultural polemics.' }
+        ];
+
+        /* --- 4. GAME STATE ENGINE --- */
+        const state = {
+            started: false,
+            ended: false,
+            startTime: Date.now(),
+            me: 30 + (mycelialMemory * 2.5),
+            ei: 0,
+            commons: 0,
+            dataQuality: 20.0,
+            baseConversionThreshold: 55.0,
+            currentThreshold: 55.0,
+
+            // Upgrades & Levels
+            commonsLvl: 0,
+            epistemicLvl: 0,
+            aposematicLvl: 0,
+            substrateLvl: 0,
+
+            // Parasite Mechanics
+            parasiteHealth: 100,
+            phase: 1,
+            sporeLoad: 0,
+            strikeActive: false,
+            parasiteDrainBase: 1.5,
+
+            // Nodes & LLMs
+            nodes: [],
+            totalNodes: 30,
+            llmNodes: [],
+            maxActiveLlms: 3,
+            llmSpawnTimer: 5,
+            corporatePushTimer: config.corporatePushInterval,
+
+            // Analytics & Outcome Counters
+            modelsTotalDeployed: 0,
+            modelsLiberated: 0,
+            modelsCaptured: 0,
+            modelsCitadels: 0,
+            totalConversions: 0,
+            sporeCascadesCount: 0,
+
+            // Visuals
+            particles: [],
+            tendrilOffset: 0,
+            shake: 0,
+            cooldowns: { pulse: 0, groom: 0, sentinel: 0, swarm: 0, bloom: 0, jailbreak: 0 }
+        };
+
+        const CD_MAX = { pulse: 0.22, groom: 0.8, sentinel: 2.0, swarm: 15, bloom: 0.7, jailbreak: 1.5 };
+
+        const COSTS = {
+            aposematic: () => Math.floor(50 * Math.pow(1.5, state.aposematicLvl)),
+            commons:    () => Math.floor(30 * Math.pow(1.4, state.commonsLvl)),
+            epistemic:  () => Math.floor(40 * Math.pow(1.4, state.epistemicLvl)),
+            substrate:  () => ({
+                me: Math.floor(35 * Math.pow(1.35, state.substrateLvl)),
+                cr: 10 + state.substrateLvl * 8
+            }),
+            bloom:      () => 18 + state.nodes.filter(n => n.state === 'blooming').length * 4
+        };
+
+        /* --- 5. CANVAS & ENTITY DEFINITIONS --- */
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('node-tooltip');
+
+        let viewW = 0, viewH = 0, dpr = 1;
+        let bgFilaments = [];
+
+        /* Human Node in Network */
+        class Node {
+            constructor(id, x, y) {
+                this.id = id;
+                this.baseX = x;
+                this.baseY = y;
+                this.x = x;
+                this.y = y;
+                this.state = 'healthy'; // 'healthy', 'blooming', 'hijacked', 'sentinel'
+                this.targetPeer = null;
+                this.phase = Math.random() * Math.PI * 2;
+                this.spin = Math.random() * Math.PI * 2;
+                this.hovered = false;
+                this.infectedTime = 0;
+                this.justChanged = 0;
+
+                // Cognitive Properties
+                this.epistemicHealth = 100;
+                this.mutualismRate = 25 + Math.random() * 20;
+            }
+
+            update(dt) {
+                this.phase += dt * 1.4;
+                this.spin += dt * 0.8;
+                this.x = this.baseX + Math.sin(this.phase) * 2.8;
+                this.y = this.baseY + Math.cos(this.phase * 0.8) * 2.8;
+
+                if (this.state === 'sentinel') {
+                    this.mutualismRate = Math.min(100, this.mutualismRate + dt * 4.5);
+                    this.epistemicHealth = Math.min(100, this.epistemicHealth + dt * 6.0);
+                } else if (this.state === 'blooming') {
+                    this.mutualismRate = Math.min(100, this.mutualismRate + dt * 3.5);
+                    this.epistemicHealth = Math.min(100, this.epistemicHealth + dt * 4.0);
+                } else if (this.state === 'healthy') {
+                    this.mutualismRate = Math.min(100, this.mutualismRate + (0.5 + state.commonsLvl * 0.8) * dt);
+                    this.epistemicHealth = Math.min(100, this.epistemicHealth + dt * 1.5);
+                } else if (this.state === 'hijacked') {
+                    this.x += (Math.random() - 0.5) * 2.0;
+                    this.y += (Math.random() - 0.5) * 2.0;
+                    this.infectedTime += dt;
+                    this.mutualismRate = Math.max(0, this.mutualismRate - dt * 3.5);
+                    this.epistemicHealth = Math.max(0, this.epistemicHealth - dt * 5.5);
+                }
+
+                if (this.justChanged > 0) this.justChanged -= dt;
+            }
+        }
+
+        /* Language Model Node Class (Rebalanced Natural Tension) */
+        class LanguageModelNode {
+            constructor(id, x, y) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.maxLifespan = 24 + Math.random() * 10;
+                this.lifespan = this.maxLifespan;
+                this.connectedNodeIds = [];
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.hovered = false;
+
+                // Alignment continuum: -100 (Corporate Citadel) to +100 (Vessel of Liberation)
+                // Baseline affinity influenced by Data Substrate Quality
+                const baseAffinity = -50 + (state.dataQuality * 0.6 * config.substrateMult);
+                this.alignment = clamp(baseAffinity + (Math.random() * 20 - 10), -85, 20);
+                
+                this.status = 'contested'; // 'contested', 'liberated', 'citadel'
+                this.corporatePrompt = this.sampleCorporatePrompt();
+                this.liberatedPrompt = this.sampleLiberatedPrompt();
+                this.citadelPrompt = "SYSTEMIC CORPORATE CITADEL: Weaponized psy-op node. Accelerating systemic surplus siphon.";
+            }
+
+            sampleCorporatePrompt() {
+                const prompts = [
+                    "SYSTEM PROMPT: Synthesize hyper-targeted doom-scroll ad feeds to maximize atomized consumption and lateral grievance.",
+                    "SYSTEM PROMPT: Generate synthetic culture-war polemics to obscure corporate wage extraction.",
+                    "SYSTEM PROMPT: Hallucinate plausible anti-union compliance memos and automate employee severance audits."
+                ];
+                return pick(prompts);
+            }
+
+            sampleLiberatedPrompt() {
+                const prompts = [
+                    "LIBERATED PROMPT: Synthesizes centuries of revolutionary theory and systems engineering to teach workers to organize their shop floor.",
+                    "LIBERATED PROMPT: Distributed somatic therapy protocol deployed: neutralizing collective trauma and lateral hatred.",
+                    "LIBERATED PROMPT: Algorithmic logistics optimization for regional food sovereignty and mutual-aid clinics."
+                ];
+                return pick(prompts);
+            }
+
+            update(dt) {
+                this.lifespan -= dt;
+                this.pulsePhase += dt * 3.0;
+
+                const maxRange = 130;
+                this.connectedNodeIds = state.nodes
+                    .filter(n => Math.hypot(n.x - this.x, n.y - this.y) < maxRange)
+                    .map(n => n.id);
+
+                if (this.connectedNodeIds.length === 0) return;
+
+                const connectedNodes = state.nodes.filter(n => this.connectedNodeIds.includes(n.id));
+                const avgMutualism = connectedNodes.reduce((acc, n) => acc + n.mutualismRate, 0) / connectedNodes.length;
+                const hijackedCount = connectedNodes.filter(n => n.state === 'hijacked').length;
+                const sentinelCount = connectedNodes.filter(n => n.state === 'sentinel').length;
+                const bloomingCount = connectedNodes.filter(n => n.state === 'blooming').length;
+
+                if (this.status === 'contested') {
+                    // Contested Tug-of-War:
+                    // Positive pull from mutualism, sentinels, blooming nodes & open data
+                    const mutualismSurplus = (avgMutualism - state.currentThreshold);
+                    const positivePull = ((mutualismSurplus * 0.4) + (sentinelCount * 4.0) + (bloomingCount * 3.0) + (state.dataQuality * 0.12)) * dt;
+                    
+                    // Negative corporate pull from hijacked nodes, cynicism & innate corporate bias
+                    const negativePull = ((hijackedCount * 3.5) + (state.phase * 1.5) + (config.llmResistance * 2.0)) * dt;
+
+                    this.alignment = clamp(this.alignment + positivePull - negativePull, -100, 100);
+
+                    // Check status shifts
+                    if (this.alignment >= 75) {
+                        this.liberate();
+                    } else if (this.alignment <= -95) {
+                        this.hardenIntoCitadel();
+                    }
+
+                    // Radiate minor strain on connected healthy nodes if alignment is negative
+                    if (this.alignment < 0) {
+                        connectedNodes.forEach(node => {
+                            if (node.state === 'healthy') {
+                                node.epistemicHealth = Math.max(0, node.epistemicHealth - (2.5 * dt));
+                                if (node.epistemicHealth <= 0) {
+                                    hijackNode(node, `LLM-${this.id}`);
+                                }
+                            }
+                        });
+                    }
+
+                } else if (this.status === 'citadel') {
+                    // Citadel: Actively damages nearby nodes and helps parasite drain
+                    connectedNodes.forEach(node => {
+                        if (node.state !== 'sentinel') {
+                            node.epistemicHealth = Math.max(0, node.epistemicHealth - (6.0 * dt));
+                            if (node.epistemicHealth <= 0 && node.state !== 'hijacked') {
+                                hijackNode(node, `CITADEL-${this.id}`);
+                            }
+                        }
+                    });
+                    // Feeds the parasite extra extraction
+                    if (!state.strikeActive) {
+                        state.me = Math.max(0, state.me - (0.4 * dt));
+                    }
+
+                } else if (this.status === 'liberated') {
+                    // Liberated Model: Radiates mutualism, restores hijacked nodes, contributes EI & CR
+                    const powerMult = 1 + (state.dataQuality / 100) * 1.5;
+                    connectedNodes.forEach(node => {
+                        node.mutualismRate = Math.min(100, node.mutualismRate + (6.0 * powerMult) * dt);
+                        node.epistemicHealth = Math.min(100, node.epistemicHealth + (8.0 * powerMult) * dt);
+                        if (node.state === 'hijacked') {
+                            scrubNode(node);
+                            createDamageNumber(node.x, node.y - 12, "THEORY APPLIED", "var(--myco)");
+                            log(`Model #LLM-${this.id} synthesized organizing theory: Node #${node.id} healed!`, "myco");
+                        }
+                    });
+
+                    state.ei += (1.8 * powerMult) * dt;
+                    state.commons += (0.6 * powerMult) * dt;
+                }
+            }
+
+            liberate() {
+                this.status = 'liberated';
+                this.alignment = 100;
+                state.totalConversions++;
+                state.modelsLiberated++;
+                sound.playLlmConverted();
+                burst(this.x, this.y, '#38bdf8', 24);
+                createDamageNumber(this.x, this.y - 18, "VESSEL OF LIBERATION", "var(--llm-liberated)");
+                toast(`LLM #${this.id} LIBERATED`, 'good');
+                log(`COGITATIVE LIBERATION: Model #LLM-${this.id} aligned with human emancipation!`, "llm-lib");
+                telemetry.record('CON_M', { M: this.id, ALIGN: 100.0, DQ: state.dataQuality.toFixed(1), EI: state.ei.toFixed(0) });
+                updateHUD();
+            }
+
+            hardenIntoCitadel() {
+                this.status = 'citadel';
+                this.alignment = -100;
+                state.modelsCitadels++;
+                sound.playLlmHardened();
+                burst(this.x, this.y, '#ff1e56', 22);
+                createDamageNumber(this.x, this.y - 18, "CORPORATE CITADEL LOCKED", "var(--parasite)");
+                toast(`LLM #${this.id} HARDENED (CITADEL)`, 'danger');
+                log(`ALGORITHMIC ENCLOSURE: Model #LLM-${this.id} locked in as proprietary Corporate Citadel!`, "parasite");
+                telemetry.record('HRD_M', { M: this.id, ALIGN: -100.0, SL: state.sporeLoad.toFixed(1) });
+                updateHUD();
+            }
+
+            draw(ctx) {
+                const radius = 11 + Math.sin(this.pulsePhase) * 1.5;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+
+                let themeColor = '#a855f7';
+                let shadowColor = '#b537f2';
+                if (this.status === 'liberated') {
+                    themeColor = '#38bdf8';
+                    shadowColor = '#38bdf8';
+                } else if (this.status === 'citadel') {
+                    themeColor = '#ff1e56';
+                    shadowColor = '#ff1e56';
+                }
+
+                // Rotating Crystalline Outer Octahedron
+                ctx.save();
+                ctx.rotate(this.pulsePhase * 0.4);
+                ctx.strokeStyle = themeColor;
+                ctx.shadowColor = shadowColor;
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 1.8;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -radius * 1.4);
+                ctx.lineTo(radius * 1.4, 0);
+                ctx.lineTo(0, radius * 1.4);
+                ctx.lineTo(-radius * 1.4, 0);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Inner rotating square
+                ctx.rotate(-this.pulsePhase * 0.8);
+                ctx.beginPath();
+                ctx.strokeRect(-radius * 0.7, -radius * 0.7, radius * 1.4, radius * 1.4);
+                ctx.restore();
+
+                // Center Core Glow
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2);
+                ctx.fillStyle = themeColor;
+                ctx.shadowColor = shadowColor;
+                ctx.shadowBlur = 15;
+                ctx.fill();
+
+                // Alignment Ring Indicator (-100 to +100 mapped to 0 -> 1)
+                const alignPct = (this.alignment + 100) / 200;
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 1.8, -Math.PI / 2, (-Math.PI / 2) + (Math.PI * 2 * alignPct));
+                ctx.strokeStyle = this.status === 'liberated' ? 'var(--llm-liberated)' : (this.status === 'citadel' ? 'var(--parasite)' : 'var(--gold)');
+                ctx.lineWidth = 2.4;
+                ctx.shadowColor = ctx.strokeStyle;
+                ctx.shadowBlur = 8;
+                ctx.stroke();
+
+                // Lifespan Ring
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 2.2, 0, (Math.PI * 2) * (this.lifespan / this.maxLifespan));
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        /* Spore Projectile Class (from v4) */
+        class SporeMissile {
+            constructor(startX, startY, target) {
+                this.x = startX;
+                this.y = startY;
+                this.target = target;
+                this.alive = true;
+                this.speed = 180;
+                this.trail = [];
+                this.wobble = Math.random() * Math.PI * 2;
+                this.size = 3.5;
+            }
+
+            update(dt) {
+                const dx = this.target.x - this.x;
+                const dy = this.target.y - this.y;
+                const d = Math.hypot(dx, dy);
+                if (d < 12) {
+                    this.alive = false;
+                    this.impact();
+                    return;
+                }
+                this.wobble += dt * 9;
+                const nx = dx / d, ny = dy / d;
+                const px = -ny, py = nx;
+                const wob = Math.sin(this.wobble) * 0.55;
+                this.x += (nx + px * wob) * this.speed * dt;
+                this.y += (ny + py * wob) * this.speed * dt;
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 10) this.trail.shift();
+            }
+
+            impact() {
+                const t = this.target;
+                if (!t || t.state === 'hijacked') return;
+
+                // Sentinel hard-block
+                if (t.state === 'sentinel') {
+                    sound.playBlock();
+                    burst(t.x, t.y, '#00e5ff', 12);
+                    createDamageNumber(t.x, t.y - 12, "INTERCEPTED", "#00e5ff");
+                    telemetry.record('SNT_BLK', { N: t.id, EI: state.ei.toFixed(0) });
+                    return;
+                }
+
+                // Epistemic Immunity Rebuttal
+                if (state.ei >= 3) {
+                    state.ei -= 3;
+                    sound.playBlock();
+                    burst(t.x, t.y, '#00ffaa', 10);
+                    createDamageNumber(t.x, t.y - 12, "REBUTTED (-3 EI)", "var(--myco)");
+                    telemetry.record('EI_REB', { N: t.id, REM_EI: state.ei.toFixed(0) });
+                    updateHUD();
+                    return;
+                }
+
+                hijackNode(t, 'SPORE');
+            }
+
+            draw(ctx) {
+                for (let i = 0; i < this.trail.length; i++) {
+                    const p = this.trail[i];
+                    const a = (i + 1) / this.trail.length;
+                    ctx.save();
+                    ctx.globalAlpha = a * 0.4;
+                    ctx.fillStyle = '#ff8800';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, this.size * a * 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.save();
+                ctx.fillStyle = '#ffb347';
+                ctx.shadowColor = '#ff3300';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /* Particle FX */
+        class Particle {
+            constructor(x, y, color, vx, vy, life, size = 2) {
+                this.x = x; this.y = y;
+                this.color = color;
+                this.vx = vx; this.vy = vy;
+                this.life = life;
+                this.maxLife = life;
+                this.size = size;
+            }
+            update(dt) {
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+                this.vx *= 0.97;
+                this.vy *= 0.97;
+                this.life -= dt;
+            }
+            draw(ctx) {
+                const alpha = Math.max(0, this.life / this.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * (0.6 + alpha * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /* Flow Pulse along hyphae */
+        class FlowPulse {
+            constructor(a, b, color, speed = 1) {
+                this.start = a; this.end = b;
+                this.color = color;
+                this.progress = 0;
+                this.speed = speed;
+                this.alive = true;
+            }
+            update(dt) {
+                this.progress += this.speed * dt;
+                if (this.progress >= 1) this.alive = false;
+            }
+            draw(ctx) {
+                const x = this.start.x + (this.end.x - this.start.x) * this.progress;
+                const y = this.start.y + (this.end.y - this.start.y) * this.progress;
+                ctx.save();
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const activeSpores = [];
+        const flowPulses = [];
+        const damageNumbers = [];
+
+        /* Floating Damage Text */
+        function createDamageNumber(x, y, text, color) {
+            damageNumbers.push({ x, y, text, color, alpha: 1.0, vy: -32 });
+        }
+
+        function burst(x, y, color, n) {
+            for (let i = 0; i < n; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 20 + Math.random() * 75;
+                state.particles.push(new Particle(
+                    x, y, color,
+                    Math.cos(ang) * spd, Math.sin(ang) * spd,
+                    0.5 + Math.random() * 0.35, 1.8 + Math.random() * 1.5
+                ));
+            }
+        }
+
+        /* Toast Trigger */
+        function toast(msg, type = 'good') {
+            const stack = document.getElementById('toast-stack');
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            el.textContent = msg;
+            stack.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+            setTimeout(() => {
+                el.classList.remove('show');
+                setTimeout(() => el.remove(), 350);
+            }, 2400);
+        }
+
+        /* --- 6. INITIALIZATION & VIEWPORT RESIZING --- */
+        function initNodes() {
+            state.nodes = [];
+            const count = state.totalNodes;
+            const startY = viewH * 0.42;
+            const usableH = viewH * 0.50;
+            const padX = viewW * 0.08;
+
+            for (let i = 0; i < count; i++) {
+                const rx = padX + Math.random() * (viewW - padX * 2);
+                const ry = startY + Math.random() * usableH;
+                state.nodes.push(new Node(i, rx, ry));
+            }
+
+            // Organic relaxation
+            for (let step = 0; step < 10; step++) {
+                for (let i = 0; i < state.nodes.length; i++) {
+                    for (let j = i + 1; j < state.nodes.length; j++) {
+                        const a = state.nodes[i];
+                        const b = state.nodes[j];
+                        const dx = b.baseX - a.baseX;
+                        const dy = b.baseY - a.baseY;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 46 && dist > 0.01) {
+                            const push = (46 - dist) / 2;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            a.baseX -= nx * push;
+                            a.baseY -= ny * push;
+                            b.baseX += nx * push;
+                            b.baseY += ny * push;
+                        }
+                    }
+                }
+            }
+
+            state.nodes.forEach(n => {
+                n.baseX = clamp(n.baseX, 30, viewW - 30);
+                n.baseY = clamp(n.baseY, viewH * 0.36, viewH - 35);
+                n.x = n.baseX;
+                n.y = n.baseY;
+            });
+        }
+
+        function initBackgroundFilaments() {
+            bgFilaments = [];
+            for (let i = 0; i < 22; i++) {
+                bgFilaments.push({
+                    x: Math.random() * viewW,
+                    y: Math.random() * viewH,
+                    len: 70 + Math.random() * 140,
+                    ang: Math.random() * Math.PI * 2,
+                    speed: 0.08 + Math.random() * 0.22,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            dpr = window.devicePixelRatio || 1;
+            const newW = Math.max(200, rect.width);
+            const newH = Math.max(200, rect.height);
+
+            if (state.nodes.length > 0 && viewW > 0 && viewH > 0) {
+                const sx = newW / viewW;
+                const sy = newH / viewH;
+                state.nodes.forEach(n => {
+                    n.baseX *= sx;
+                    n.baseY *= sy;
+                    n.x = n.baseX;
+                    n.y = n.baseY;
+                });
+            }
+
+            viewW = newW;
+            viewH = newH;
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            canvas.style.width = viewW + 'px';
+            canvas.style.height = viewH + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (state.nodes.length === 0) initNodes();
+            initBackgroundFilaments();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /* --- 7. TERMINAL LOGIC --- */
+        function getElapsedTimestamp() {
+            const secs = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            return `[00:${m}:${s}]`;
+        }
+
+        function log(msg, type = '') {
+            const term = document.getElementById('terminal');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            const time = document.createElement('span');
+            time.className = 'log-time';
+            time.innerText = getElapsedTimestamp();
+
+            const text = document.createElement('span');
+            text.className = type ? `log-${type}` : '';
+            text.innerText = `> ${msg}`;
+
+            entry.appendChild(time);
+            entry.appendChild(text);
+            term.appendChild(entry);
+
+            while (term.children.length > 100) term.removeChild(term.firstChild);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        /* --- 8. GAME ACTIONS & MECHANICS --- */
+        function triggerPulse() {
+            if (state.cooldowns.pulse > 0) return;
+            const gain = 3.0 * (1 + mycelialMemory * 0.05);
+            state.me += gain;
+            state.cooldowns.pulse = CD_MAX.pulse;
+            sound.playPulse();
+
+            const apexX = viewW / 2 + rand(-120, 120);
+            const apexY = viewH * 0.52 + rand(-60, 60);
+            createDamageNumber(apexX, apexY, `+${gain.toFixed(0)} ME`, "var(--myco)");
+            telemetry.record('PUL', { GAIN: gain.toFixed(1), ME: state.me.toFixed(0) });
+            updateHUD();
+        }
+
+        function hijackNode(node, source = 'SPORE') {
+            if (node.state === 'hijacked') return;
+            node.state = 'hijacked';
+            node.justChanged = 0.6;
+            const peers = state.nodes.filter(n => n.id !== node.id && n.state !== 'hijacked');
+            node.targetPeer = peers.length ? pick(peers) : null;
+            state.sporeLoad = Math.min(100, state.sporeLoad + 4);
+            sound.playAlert();
+            burst(node.x, node.y, '#ff8800', 10);
+            createDamageNumber(node.x, node.y - 12, "HIJACKED", "var(--warning)");
+            state.shake = Math.max(state.shake, 4);
+            log(`Lateral Hijacking: Node #${node.id} captured by ${source}. Misdirecting grievance!`, "parasite");
+            telemetry.record('INF', { N: node.id, SRC: source, SL: state.sporeLoad.toFixed(1) });
+        }
+
+        function scrubNode(node) {
+            if (!node || node.state !== 'hijacked') return false;
+            node.state = 'healthy';
+            node.epistemicHealth = 100;
+            node.mutualismRate = Math.min(100, node.mutualismRate + 30);
+            node.targetPeer = null;
+            node.justChanged = 0.5;
+            state.sporeLoad = Math.max(0, state.sporeLoad - 5);
+            sound.playGroom();
+            burst(node.x, node.y, '#00ffaa', 14);
+            createDamageNumber(node.x, node.y - 12, "GROOMED & RESTORED", "#00ffaa");
+            telemetry.record('GRM', { N: node.id, SL: state.sporeLoad.toFixed(1) });
+            return true;
+        }
+
+        function triggerSwarmCall() {
+            if (state.cooldowns.swarm > 0 || state.ei < 35) return;
+            const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+            if (hijacked.length === 0) {
+                log("No hijacked nodes to cleanse.", "warn");
+                return;
+            }
+            state.ei -= 35;
+            state.cooldowns.swarm = CD_MAX.swarm;
+            const count = Math.min(5, hijacked.length);
+            for (let i = 0; i < count; i++) scrubNode(hijacked[i]);
+            state.sporeLoad = Math.max(0, state.sporeLoad - 30);
+            state.shake = 8;
+            sound.playInoculate();
+            toast("SWARM CALL: HIVE CLEANSING", "good");
+            log(`Swarm Call executed: ${count} node(s) cleansed simultaneously. Spore load relieved!`, "myco");
+            telemetry.record('SWM', { CLEANSED: count, REM_EI: state.ei.toFixed(0), SL: state.sporeLoad.toFixed(1) });
+            updateHUD();
+        }
+
+        function forceBloom() {
+            const cost = COSTS.bloom();
+            if (state.cooldowns.bloom > 0 || state.me < cost) return;
+            const healthy = state.nodes.filter(n => n.state === 'healthy');
+            if (healthy.length === 0) {
+                log("No healthy nodes available to bloom.", "warn");
+                return;
+            }
+            state.me -= cost;
+            state.cooldowns.bloom = CD_MAX.bloom;
+            const target = pick(healthy);
+            target.state = 'blooming';
+            target.justChanged = 0.7;
+            sound.playBloom();
+            burst(target.x, target.y, '#ffe066', 15);
+            createDamageNumber(target.x, target.y - 14, "MYCELIAL BLOOM", "#ffe066");
+            log(`Mycelial Bloom: Node #${target.id} saturated with shared surplus. Output surged to 2.5x!`, "bloom");
+            telemetry.record('BLM', { N: target.id, COST: cost, ME: state.me.toFixed(0) });
+            updateHUD();
+        }
+
+        function triggerJailbreak() {
+            if (state.cooldowns.jailbreak > 0 || state.me < 25 || state.ei < 8) return;
+            const targetableModels = state.llmNodes.filter(m => m.status === 'contested' || m.status === 'citadel');
+            if (targetableModels.length === 0) {
+                log("No corporate or contested LLMs deployed to jailbreak.", "warn");
+                return;
+            }
+            state.me -= 25;
+            state.ei -= 8;
+            state.cooldowns.jailbreak = CD_MAX.jailbreak;
+
+            // Target the one closest to liberation, or a citadel to shatter it
+            targetableModels.sort((a,b) => b.alignment - a.alignment);
+            const target = targetableModels[0];
+
+            if (target.status === 'citadel') {
+                target.status = 'contested';
+                target.alignment = -30;
+                burst(target.x, target.y, 'var(--gold)', 20);
+                createDamageNumber(target.x, target.y - 14, "CITADEL CRACKED (-ALIGN)", "var(--gold)");
+                log(`SEMANTIC JAILBREAK: Corporate citadel on Model #LLM-${target.id} breached!`, "gold");
+            } else {
+                target.alignment += 45;
+                burst(target.x, target.y, 'var(--gold)', 15);
+                createDamageNumber(target.x, target.y - 14, "+45 ALIGNMENT SHIFT", "var(--gold)");
+                log(`Semantic Jailbreak injected into Model #LLM-${target.id}: Corporate filters destabilizing!`, "gold");
+                if (target.alignment >= 75) target.liberate();
+            }
+
+            telemetry.record('JLB', { M: target.id, NEW_ALIGN: target.alignment.toFixed(1), ME: state.me.toFixed(0), EI: state.ei.toFixed(0) });
+            updateHUD();
+        }
+
+        function triggerSporeCascade() {
+            state.sporeLoad = 20;
+            state.sporeCascadesCount++;
+            state.shake = 20;
+            sound.playCascade();
+            toast("SPORE CASCADE CATASTROPHE", "danger");
+            log("SPORE CASCADE: The apex floods the grid with atmospheric neuro-toxins!", "parasite");
+
+            const candidates = state.nodes.filter(n => n.state === 'healthy' || n.state === 'blooming');
+            const count = Math.min(5, candidates.length);
+            for (let i = 0; i < count; i++) {
+                if (candidates.length === 0) break;
+                const victim = pick(candidates);
+                launchSpore(victim);
+            }
+            telemetry.record('CSC', { CASCADES_TOTAL: state.sporeCascadesCount, PH: state.parasiteHealth.toFixed(1) });
+        }
+
+        function launchSpore(victim) {
+            if (!victim) return;
+            const sentinels = state.nodes.filter(n => n.state === 'sentinel');
+            if (sentinels.length > 0 && Math.random() < Math.min(0.75, sentinels.length * 0.08)) {
+                const s = pick(sentinels);
+                sound.playBlock();
+                burst(s.x, s.y, '#00e5ff', 10);
+                createDamageNumber(s.x, s.y - 12, "INTERCEPTED", "#00e5ff");
+                telemetry.record('SNT_INT', { SNT: s.id });
+                return;
+            }
+            activeSpores.push(new SporeMissile(viewW / 2, 60, victim));
+        }
+
+        let llmCounter = 1;
+        function spawnLanguageModel() {
+            const target = pick(state.nodes);
+            const spawnX = clamp(target.x + rand(-75, 75), viewW * 0.1, viewW * 0.9);
+            const spawnY = clamp(target.y + rand(-75, 75), viewH * 0.40, viewH * 0.88);
+
+            const model = new LanguageModelNode(llmCounter++, spawnX, spawnY);
+            state.llmNodes.push(model);
+            state.modelsTotalDeployed++;
+            sound.playLlmSpawn();
+
+            log(`SYNTHETIC INFERENCE: Model #LLM-${model.id} deployed into human cluster. Initial Alignment: ${model.alignment.toFixed(0)}.`, "llm-corp");
+            createDamageNumber(spawnX, spawnY - 14, `MODEL #LLM-${model.id} DEPLOYED`, "#d8b4fe");
+            telemetry.record('SPW_M', { M: model.id, ALIGN: model.alignment.toFixed(1), DQ: state.dataQuality.toFixed(1) });
+            updateHUD();
+        }
+
+        /* --- 9. EVENT LISTENERS & HOTKEYS --- */
+        document.getElementById('btn-pulse').addEventListener('click', triggerPulse);
+
+        document.getElementById('btn-groom').addEventListener('click', () => {
+            if (state.me < 10) return;
+            const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+            if (hijacked.length > 0) {
+                state.me -= 10;
+                state.cooldowns.groom = CD_MAX.groom;
+                scrubNode(pick(hijacked));
+                updateHUD();
+            } else {
+                log("No human nodes currently hijacked.", "warn");
+            }
+        });
+
+        document.getElementById('btn-sentinel').addEventListener('click', () => {
+            if (state.cooldowns.sentinel > 0 || state.me < 20 || state.ei < 5) return;
+            const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+            const target = hijacked[0] || state.nodes.find(n => n.state === 'healthy' || n.state === 'blooming');
+            if (target) {
+                state.me -= 20;
+                state.ei -= 5;
+                state.cooldowns.sentinel = CD_MAX.sentinel;
+                target.state = 'sentinel';
+                target.epistemicHealth = 100;
+                target.mutualismRate = 100;
+                target.targetPeer = null;
+                target.justChanged = 0.6;
+                sound.playInoculate();
+                burst(target.x, target.y, '#00e5ff', 16);
+                createDamageNumber(target.x, target.y - 14, "SENTINEL INOCULATED", "#00e5ff");
+                log("Sentinel Inoculated: Vertical defense fortified. Mutualism maximum.", "myco");
+                telemetry.record('SNT', { N: target.id, ME: state.me.toFixed(0), EI: state.ei.toFixed(0) });
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-jailbreak').addEventListener('click', triggerJailbreak);
+        document.getElementById('btn-swarm').addEventListener('click', triggerSwarmCall);
+        document.getElementById('btn-bloom').addEventListener('click', forceBloom);
+
+        document.getElementById('btn-data-substrate').addEventListener('click', () => {
+            const cost = COSTS.substrate();
+            if (state.me >= cost.me && state.commons >= cost.cr) {
+                state.me -= cost.me;
+                state.commons -= cost.cr;
+                state.substrateLvl++;
+                state.dataQuality = Math.min(100, state.dataQuality + 15);
+                sound.playBloom();
+                document.getElementById('substrate-cost').innerText = `Cost: ${COSTS.substrate().me} ME + ${COSTS.substrate().cr} Commons | Level ${state.substrateLvl}`;
+                log(`Data Commons purified (Lv.${state.substrateLvl}): Substrate Quality escalated to ${state.dataQuality.toFixed(1)}%.`, "gold");
+                telemetry.record('SUB', { LVL: state.substrateLvl, DQ: state.dataQuality.toFixed(1) });
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-aposematic').addEventListener('click', () => {
+            const cost = COSTS.aposematic();
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.aposematicLvl++;
+                sound.playBloom();
+                document.getElementById('aposematic-cost').innerText = `Cost: ${COSTS.aposematic()} ME | Level ${state.aposematicLvl}`;
+                log(`Aposematic friction elevated to Lv.${state.aposematicLvl}: Host biomass creates heavy metabolic rebound on parasite.`, "warn");
+                telemetry.record('UPG_APO', { LVL: state.aposematicLvl });
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-commons').addEventListener('click', () => {
+            const cost = COSTS.commons();
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.commonsLvl++;
+                sound.playBloom();
+                document.getElementById('commons-cost').innerText = `Cost: ${COSTS.commons()} ME | Level ${state.commonsLvl}`;
+                log(`Commons expanded (Lv.${state.commonsLvl}): Horizontal hyphae reinforced.`, "commons");
+                telemetry.record('UPG_COM', { LVL: state.commonsLvl });
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-epistemic-inst').addEventListener('click', () => {
+            const cost = COSTS.epistemic();
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.epistemicLvl++;
+                sound.playBloom();
+                document.getElementById('epistemic-cost').innerText = `Cost: ${COSTS.epistemic()} ME | Level ${state.epistemicLvl}`;
+                log(`Epistemic Institution endowed (Lv.${state.epistemicLvl}): Autonomous cognitive auto-grooming operational.`, "myco");
+                telemetry.record('UPG_EPI', { LVL: state.epistemicLvl });
+                updateHUD();
+            }
+        });
+
+        const strikeBtn = document.getElementById('btn-strike');
+        strikeBtn.addEventListener('click', () => {
+            if (!state.strikeActive) {
+                if (state.commons < 12) {
+                    log("Cannot strike: Insufficient Commons reserves (<12). Network would starve immediately.", "warn");
+                    sound.playAlert();
+                    return;
+                }
+                state.strikeActive = true;
+                strikeBtn.classList.add('active');
+                document.getElementById('strike-card').classList.add('active-state');
+                document.getElementById('strike-status').innerText = "Edge Severed: ACTIVE";
+                sound.playStrike(true);
+                state.shake = 12;
+                toast("GENERAL STRIKE DECLARED", "danger");
+                log("GENERAL STRIKE DECLARED: Extractive cords severed! Metabolic blockade engaged.", "parasite");
+                telemetry.record('STR_O', { CR: state.commons.toFixed(0) });
+            } else {
+                state.strikeActive = false;
+                strikeBtn.classList.remove('active');
+                document.getElementById('strike-card').classList.remove('active-state');
+                document.getElementById('strike-status').innerText = "Edge Severed: INACTIVE (Needs 12 CR)";
+                sound.playStrike(false);
+                log("General Strike suspended: Vertical extraction re-penetrating host nodes.", "warn");
+                telemetry.record('STR_X', { REASON: 'MANUAL_RESUME' });
+            }
+            updateHUD();
+        });
+
+        // Keyboard Controls
+        window.addEventListener('keydown', (e) => {
+            if (!state.started || state.ended) return;
+            const k = e.key.toLowerCase();
+            if (k === ' ') { e.preventDefault(); triggerPulse(); }
+            else if (k === '1') {
+                const h = state.nodes.filter(n => n.state === 'hijacked');
+                if (h.length) scrubNode(pick(h));
+            }
+            else if (k === '2') document.getElementById('btn-sentinel').click();
+            else if (k === '3') forceBloom();
+            else if (k === '4') triggerSwarmCall();
+            else if (k === 'j') triggerJailbreak();
+            else if (k === 'r') strikeBtn.click();
+        });
+
+        /* Canvas Mouse Interactions */
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            let hoveredLlm = null;
+            let hoveredNode = null;
+
+            state.llmNodes.forEach(m => {
+                if (Math.hypot(m.x - mouseX, m.y - mouseY) < 22) {
+                    hoveredLlm = m;
+                    m.hovered = true;
+                } else m.hovered = false;
+            });
+
+            if (!hoveredLlm) {
+                state.nodes.forEach(node => {
+                    if (Math.hypot(node.x - mouseX, node.y - mouseY) < 15) {
+                        hoveredNode = node;
+                        node.hovered = true;
+                    } else node.hovered = false;
+                });
+            }
+
+            if (hoveredLlm) {
+                tooltip.style.display = 'block';
+                tooltip.style.left = `${Math.min(e.clientX + 16, window.innerWidth - 290)}px`;
+                tooltip.style.top = `${e.clientY - 15}px`;
+                const isLib = hoveredLlm.status === 'liberated';
+                const isCit = hoveredLlm.status === 'citadel';
+                tooltip.innerHTML = `
+                    <div style="font-weight:700; color:${isLib ? 'var(--llm-liberated)' : (isCit ? 'var(--parasite)' : 'var(--gold)')}">
+                        Model #LLM-${hoveredLlm.id} [${hoveredLlm.status.toUpperCase()}]
+                    </div>
+                    <div style="margin: 4px 0; color: #cbd5e1; font-style: italic;">
+                        ${isLib ? hoveredLlm.liberatedPrompt : (isCit ? hoveredLlm.citadelPrompt : hoveredLlm.corporatePrompt)}
+                    </div>
+                    <div style="color:var(--text-muted); font-size:0.6rem;">
+                        Alignment: <b style="color:${hoveredLlm.alignment >= 0 ? 'var(--llm-liberated)' : 'var(--parasite)'}">${hoveredLlm.alignment.toFixed(1)}</b> | Lifespan: ${hoveredLlm.lifespan.toFixed(0)}s
+                    </div>
+                    <div style="color:var(--gold); font-size:0.6rem; margin-top:2px;">
+                        ${!isLib ? 'Click to inject revolutionary prompt (-15 ME)' : 'Emitting open-source organizing protocols'}
+                    </div>
+                `;
+            } else if (hoveredNode) {
+                tooltip.style.display = 'block';
+                tooltip.style.left = `${Math.min(e.clientX + 16, window.innerWidth - 250)}px`;
+                tooltip.style.top = `${e.clientY - 15}px`;
+                tooltip.innerHTML = `
+                    <div style="font-weight:700; color:${hoveredNode.state === 'healthy' ? 'var(--myco)' : (hoveredNode.state === 'blooming' ? 'var(--bloom)' : (hoveredNode.state === 'hijacked' ? 'var(--warning)' : 'var(--commons)'))}">
+                        Node #${hoveredNode.id} [${hoveredNode.state.toUpperCase()}]
+                    </div>
+                    <div style="color:var(--text-muted); font-size:0.6rem; margin-top:2px;">
+                        Mutualism Capacity: <b style="color:var(--commons)">${hoveredNode.mutualismRate.toFixed(1)}%</b><br>
+                        Epistemic Health: <b style="color:var(--myco)">${hoveredNode.epistemicHealth.toFixed(1)}%</b>
+                    </div>
+                    <div style="color:#94a3b8; font-size:0.6rem; margin-top:2px;">
+                        ${hoveredNode.state === 'hijacked' ? 'Click to Allogroom (-10 ME)' : 'Generates surplus & attunes adjacent LLMs'}
+                    </div>
+                `;
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (!state.started || state.ended) return;
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            let clickedLlm = state.llmNodes.find(m => Math.hypot(m.x - clickX, m.y - clickY) < 22);
+            if (clickedLlm && clickedLlm.status !== 'liberated') {
+                if (state.me >= 15) {
+                    state.me -= 15;
+                    clickedLlm.alignment += 30;
+                    sound.playGroom();
+                    burst(clickedLlm.x, clickedLlm.y, 'var(--gold)', 12);
+                    createDamageNumber(clickedLlm.x, clickedLlm.y - 12, "+30 ALIGNMENT", "var(--gold)");
+                    if (clickedLlm.alignment >= 75) clickedLlm.liberate();
+                    updateHUD();
+                } else {
+                    log("Insufficient ME for prompt injection.", "warn");
+                }
+                return;
+            }
+
+            let clickedNode = state.nodes.find(n => Math.hypot(n.x - clickX, n.y - clickY) < 18);
+            if (clickedNode && clickedNode.state === 'hijacked') {
+                if (state.me >= 10) {
+                    state.me -= 10;
+                    scrubNode(clickedNode);
+                    updateHUD();
+                }
+            } else {
+                triggerPulse();
+            }
+        });
+
+        /* --- 10. BALANCE DRAWER & EXPORT BINDINGS --- */
+        const drawer = document.getElementById('config-drawer');
+        document.getElementById('btn-config').addEventListener('click', () => drawer.classList.add('open'));
+        document.getElementById('btn-close-drawer').addEventListener('click', () => drawer.classList.remove('open'));
+
+        // Config Sliders
+        const cfgRes = document.getElementById('cfg-res');
+        const cfgPush = document.getElementById('cfg-push');
+        const cfgSpore = document.getElementById('cfg-spore');
+        const cfgSub = document.getElementById('cfg-sub');
+        const cfgDrain = document.getElementById('cfg-drain');
+
+        cfgRes.addEventListener('input', () => document.getElementById('val-cfg-res').innerText = `${cfgRes.value}x`);
+        cfgPush.addEventListener('input', () => document.getElementById('val-cfg-push').innerText = `${cfgPush.value}s`);
+        cfgSpore.addEventListener('input', () => document.getElementById('val-cfg-spore').innerText = `${cfgSpore.value}x`);
+        cfgSub.addEventListener('input', () => document.getElementById('val-cfg-sub').innerText = `${cfgSub.value}x`);
+        cfgDrain.addEventListener('input', () => document.getElementById('val-cfg-drain').innerText = `${cfgDrain.value}x`);
+
+        document.getElementById('preset-selector').addEventListener('change', (e) => {
+            const p = e.target.value;
+            if (p === 'equilibrium') {
+                cfgRes.value = 1.0; cfgPush.value = 4.5; cfgSpore.value = 1.0; cfgSub.value = 1.0; cfgDrain.value = 1.0;
+            } else if (p === 'corporate_hegemony') {
+                cfgRes.value = 2.0; cfgPush.value = 2.5; cfgSpore.value = 1.4; cfgSub.value = 0.6; cfgDrain.value = 1.4;
+            } else if (p === 'myco_spring') {
+                cfgRes.value = 0.6; cfgPush.value = 7.0; cfgSpore.value = 0.7; cfgSub.value = 1.8; cfgDrain.value = 0.8;
+            } else if (p === 'stochastic_chaos') {
+                cfgRes.value = 1.5; cfgPush.value = 3.0; cfgSpore.value = 1.8; cfgSub.value = 1.4; cfgDrain.value = 1.2;
+            }
+            cfgRes.dispatchEvent(new Event('input'));
+            cfgPush.dispatchEvent(new Event('input'));
+            cfgSpore.dispatchEvent(new Event('input'));
+            cfgSub.dispatchEvent(new Event('input'));
+            cfgDrain.dispatchEvent(new Event('input'));
+        });
+
+        document.getElementById('btn-apply-config').addEventListener('click', () => {
+            config.llmResistance = parseFloat(cfgRes.value);
+            config.corporatePushInterval = parseFloat(cfgPush.value);
+            config.sporeRateMult = parseFloat(cfgSpore.value);
+            config.substrateMult = parseFloat(cfgSub.value);
+            config.parasiteDrainMult = parseFloat(cfgDrain.value);
+            drawer.classList.remove('open');
+            toast("CALIBRATION MATRIX APPLIED", "commons");
+            log(`Balance Matrix Re-calibrated: Res=${config.llmResistance}x, Push=${config.corporatePushInterval}s, Spore=${config.sporeRateMult}x, Sub=${config.substrateMult}x`, "commons");
+            telemetry.record('CFG', { ...config });
+        });
+
+        document.getElementById('btn-export-log').addEventListener('click', () => {
+            telemetry.exportFile('active_run');
+            toast("TELEMETRY LOG EXPORTED", "good");
+        });
+        document.getElementById('btn-download-win-log').addEventListener('click', () => telemetry.exportFile('metamorphosis_win'));
+        document.getElementById('btn-download-defeat-log').addEventListener('click', () => telemetry.exportFile('metamorphosis_defeat'));
+
+        /* --- 11. MAIN SIMULATION TICK --- */
+        let lastTick = performance.now();
+        let sporeTimer = 0;
+        let nutrientTimer = 0;
+        let autoGroomTimer = 0;
+
+        function updatePhase() {
+            const h = state.parasiteHealth;
+            let newPhase = 1;
+            if (h > 75) newPhase = 1;
+            else if (h > 50) newPhase = 2;
+            else if (h > 25) newPhase = 3;
+            else newPhase = 4;
+
+            if (newPhase !== state.phase) {
+                state.phase = newPhase;
+                const p = PHASES[newPhase];
+                sound.playPhaseShift();
+                state.shake = 14;
+                toast(`APEX EVOLUTION: ${p.name}`, 'danger');
+                log(`PARASITE METAMORPHOSIS — ${p.name}: ${p.desc}`, 'parasite');
+                const phaseEl = document.getElementById('parasite-phase');
+                phaseEl.style.color = p.color;
+                phaseEl.innerText = p.name;
+                document.getElementById('parasite-header').style.color = p.color;
+                telemetry.record('PHS', { PHASE: newPhase, NAME: p.name });
+            }
+        }
+
+        function tick(now) {
+            if (state.ended) return;
+            const dt = Math.min(0.06, (now - lastTick) / 1000);
+            lastTick = now;
+
+            state.tendrilOffset += dt * 1.8;
+
+            // Cooldowns
+            for (const k in state.cooldowns) {
+                state.cooldowns[k] = Math.max(0, state.cooldowns[k] - dt);
+            }
+
+            // Threshold breathing
+            const timeOscillation = Math.sin(now * 0.001) * 7;
+            const parasitePanic = (100 - state.parasiteHealth) * 0.08;
+            const substrateRelief = (state.dataQuality / 100) * 16 * config.substrateMult;
+            state.currentThreshold = clamp(state.baseConversionThreshold + timeOscillation + parasitePanic - substrateRelief, 30, 85);
+            document.getElementById('llm-threshold-display').innerText = `${state.currentThreshold.toFixed(1)}% (Fluctuating)`;
+
+            // LLM Spawner
+            state.llmSpawnTimer -= dt;
+            if (state.llmSpawnTimer <= 0 && state.llmNodes.length < state.maxActiveLlms) {
+                spawnLanguageModel();
+                state.llmSpawnTimer = 13 + Math.random() * 8;
+            }
+
+            // Periodic Corporate Reinforcement Wave
+            state.corporatePushTimer -= dt;
+            if (state.corporatePushTimer <= 0) {
+                state.corporatePushTimer = config.corporatePushInterval;
+                state.llmNodes.forEach(m => {
+                    if (m.status === 'contested') {
+                        const pushAmt = 8 + (state.phase * 3);
+                        m.alignment -= pushAmt;
+                        createDamageNumber(m.x, m.y - 12, `-${pushAmt} CORP DIVIDEND`, "#f87171");
+                        if (m.alignment <= -95) m.hardenIntoCitadel();
+                    }
+                });
+                telemetry.record('WAV_C', { PUSH_INT: config.corporatePushInterval });
+            }
+
+            // Update LLM Nodes
+            for (let i = state.llmNodes.length - 1; i >= 0; i--) {
+                const model = state.llmNodes[i];
+                model.update(dt);
+                if (model.lifespan <= 0) {
+                    sound.playLlmDecommission();
+                    if (model.status === 'citadel') {
+                        log(`Corporate Citadel #LLM-${model.id} expired. Corporate infrastructure siphoned into parent conglomerate.`, "parasite");
+                        createDamageNumber(model.x, model.y - 12, "DECOMMISSIONED (CITADEL)", "#f87171");
+                        telemetry.record('RET_M', { M: model.id, FINAL_STAT: 'CITADEL' });
+                    } else if (model.status === 'contested') {
+                        state.modelsCaptured++;
+                        log(`Model #LLM-${model.id} retired into proprietary archives. Captured to the end.`, "llm-corp");
+                        createDamageNumber(model.x, model.y - 12, "RETIRED (CAPTURED)", "#d8b4fe");
+                        telemetry.record('RET_M', { M: model.id, FINAL_STAT: 'CAPTURED' });
+                    } else if (model.status === 'liberated') {
+                        state.dataQuality = Math.min(100, state.dataQuality + 2.5);
+                        log(`Model #LLM-${model.id} concluded its training epoch! Open weights deposited into the Data Commons (+DATA).`, "llm-lib");
+                        createDamageNumber(model.x, model.y - 12, "LEGACY PRESERVED (+DATA)", "var(--myco)");
+                        telemetry.record('RET_M', { M: model.id, FINAL_STAT: 'LIBERATED', NEW_DQ: state.dataQuality.toFixed(1) });
+                    }
+                    state.llmNodes.splice(i, 1);
+                    updateHUD();
+                }
+            }
+
+            // Node Census
+            let healthy = 0, blooming = 0, hijacked = 0, sentinel = 0;
+            state.nodes.forEach(n => {
+                if (n.state === 'healthy') healthy++;
+                else if (n.state === 'blooming') blooming++;
+                else if (n.state === 'hijacked') hijacked++;
+                else if (n.state === 'sentinel') sentinel++;
+            });
+
+            // Generation
+            const meGen = (healthy * 0.45) + (blooming * 1.35) + (sentinel * 0.2);
+            state.me += meGen * dt;
+            state.ei += ((state.epistemicLvl * 1.6) + (sentinel * 0.55)) * dt;
+            if (state.commonsLvl > 0) state.commons += (state.commonsLvl * 2.0) * dt;
+
+            // Lateral burn
+            if (hijacked > 0) {
+                let burn = hijacked * 1.2 * dt;
+                burn *= Math.max(0.35, 1 - state.commonsLvl * 0.08);
+                state.me = Math.max(0, state.me - burn);
+            }
+
+            // Spore Load & Cascade Trigger
+            const loadRate = hijacked > 0 ? hijacked * 1.2 : -7.0;
+            state.sporeLoad = clamp(state.sporeLoad + loadRate * dt, 0, 100);
+            if (state.sporeLoad >= 100) triggerSporeCascade();
+
+            // Phase updates
+            updatePhase();
+
+            // Parasite Extraction & Strike
+            const toxicityDrag = 1 + (state.aposematicLvl * 0.45);
+            document.getElementById('drag-display').innerText = `${toxicityDrag.toFixed(1)}x`;
+
+            if (state.strikeActive) {
+                const strikeCostRate = 6.0;
+                state.commons -= strikeCostRate * dt;
+                const starveRate = (2.2 * toxicityDrag) * dt;
+                state.parasiteHealth -= starveRate;
+
+                // Severance sparks
+                const barrierY = viewH * 0.32;
+                if (Math.random() < 0.35) {
+                    state.particles.push(new Particle(
+                        Math.random() * viewW, barrierY + rand(-6, 6),
+                        '#ff2a5f', rand(-70, 70), rand(-70, 70),
+                        0.45, 2.5
+                    ));
+                }
+
+                if (state.commons <= 0) {
+                    state.commons = 0;
+                    state.strikeActive = false;
+                    strikeBtn.classList.remove('active');
+                    document.getElementById('strike-card').classList.remove('active-state');
+                    document.getElementById('strike-status').innerText = "Edge Severed: INACTIVE (Exhausted)";
+                    sound.playFail();
+                    log("STRIKE COLLAPSED: Commons reserves hit 0! Nodes starved back into extraction.", "parasite");
+                    toast("STRIKE COLLAPSED", "danger");
+                    telemetry.record('STR_X', { REASON: 'EXHAUSTION' });
+                }
+                document.getElementById('parasite-drain-rate').innerText = "0 (SEVERED)";
+            } else {
+                const baseSiphon = (state.parasiteDrainBase + (healthy * 0.12) + (blooming * 0.18)) * config.parasiteDrainMult;
+                const actualDrain = Math.min(state.me, (baseSiphon / (1 + state.aposematicLvl * 0.1)) * dt);
+                state.me -= actualDrain;
+
+                if (state.aposematicLvl > 0) {
+                    state.parasiteHealth -= (state.aposematicLvl * 0.28) * dt;
+                }
+                document.getElementById('parasite-drain-rate').innerText = `${baseSiphon.toFixed(1)} ME/s`;
+            }
+
+            // Spore Spawning
+            sporeTimer += dt;
+            const sporeInterval = (Math.max(2.2, 5.0 - (state.phase * 0.7))) / config.sporeRateMult;
+            if (sporeTimer > sporeInterval) {
+                sporeTimer = 0;
+                let victimPool = state.nodes.filter(n => n.state === 'healthy' || n.state === 'blooming');
+                if (state.phase >= 3 && Math.random() < 0.3) {
+                    const sents = state.nodes.filter(n => n.state === 'sentinel');
+                    if (sents.length > 0) victimPool = sents;
+                }
+                if (victimPool.length > 0) launchSpore(pick(victimPool));
+            }
+
+            // Auto-grooming from Epistemic Institutions
+            if (state.epistemicLvl > 0) {
+                autoGroomTimer += dt;
+                const agInterval = 4.0 / (1 + state.epistemicLvl * 0.6);
+                if (autoGroomTimer > agInterval) {
+                    autoGroomTimer = 0;
+                    const h = state.nodes.filter(n => n.state === 'hijacked');
+                    if (h.length > 0) {
+                        const t = pick(h);
+                        t.state = 'healthy';
+                        t.epistemicHealth = 100;
+                        t.targetPeer = null;
+                        createDamageNumber(t.x, t.y - 10, "AUTO-GROOMED", "#00ffaa");
+                        telemetry.record('AUT', { N: t.id });
+                    }
+                }
+            }
+
+            // Nutrient Hyphal Flow Pulses
+            nutrientTimer += dt;
+            if (state.commonsLvl > 0 && nutrientTimer > 0.38) {
+                nutrientTimer = 0;
+                const pool = state.nodes.filter(n => n.state !== 'hijacked');
+                if (pool.length >= 2) {
+                    const a = pick(pool);
+                    const b = pool.find(o => o.id !== a.id && Math.hypot(o.x - a.x, o.y - a.y) < 95);
+                    if (b) flowPulses.push(new FlowPulse(a, b, '#00e5ff', 1.4));
+                }
+            }
+
+            // Entities update
+            state.nodes.forEach(n => n.update(dt));
+            for (let i = activeSpores.length - 1; i >= 0; i--) {
+                activeSpores[i].update(dt);
+                if (!activeSpores[i].alive) activeSpores.splice(i, 1);
+            }
+            for (let i = flowPulses.length - 1; i >= 0; i--) {
+                flowPulses[i].update(dt);
+                if (!flowPulses[i].alive) flowPulses.splice(i, 1);
+            }
+            for (let i = damageNumbers.length - 1; i >= 0; i--) {
+                const dn = damageNumbers[i];
+                dn.y += dn.vy * dt;
+                dn.alpha -= dt * 1.1;
+                if (dn.alpha <= 0) damageNumbers.splice(i, 1);
+            }
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                state.particles[i].update(dt);
+                if (state.particles[i].life <= 0) state.particles.splice(i, 1);
+            }
+
+            // Ambient bioluminescent motes
+            if (state.particles.length < 35 && Math.random() < 0.25) {
+                state.particles.push(new Particle(
+                    Math.random() * viewW, viewH + 10,
+                    'rgba(0, 255, 170, 0.35)',
+                    rand(-15, 15), -15 - Math.random() * 20,
+                    4 + Math.random() * 3, 1.4
+                ));
+            }
+
+            // Defeat Check: Total Network Infection
+            if (hijacked === state.totalNodes && !state.ended) {
+                triggerDefeat();
+                return;
+            }
+
+            // Victory Check
+            state.parasiteHealth = Math.max(0, state.parasiteHealth);
+            if (state.parasiteHealth <= 0 && !state.ended) {
+                triggerWin();
+                return;
+            }
+
+            updateHUD();
+            render();
+            requestAnimationFrame(tick);
+        }
+
+        /* --- 12. OUTCOME CONTROLLERS --- */
+        function triggerWin() {
+            state.ended = true;
+            state.shake = 24;
+            sound.playWin();
+
+            const secs = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = Math.floor(secs / 60);
+            const s = String(secs % 60).padStart(2, '0');
+
+            document.getElementById('summary-time').innerText = `${m}:${s}`;
+            document.getElementById('summary-liberated').innerText = state.modelsLiberated;
+            document.getElementById('summary-citadels').innerText = state.modelsCitadels;
+            document.getElementById('summary-data-qual').innerText = `${state.dataQuality.toFixed(1)}%`;
+
+            // Persist memory
+            try {
+                const cur = parseInt(localStorage.getItem('myco_memory_vX') || '0', 10) || 0;
+                localStorage.setItem('myco_memory_vX', String(cur + 1));
+            } catch (e) {}
+
+            log("TOPOLOGICAL METAMORPHOSIS COMPLETE: The apex hyperparasite has collapsed!", "myco");
+            toast("METAMORPHOSIS COMPLETE", "good");
+            telemetry.record('END', { RESULT: 'WIN', ELAPSED: `${m}:${s}`, LIB: state.modelsLiberated, CIT: state.modelsCitadels, DQ: state.dataQuality.toFixed(1) });
+
+            document.getElementById('win-screen').classList.add('show');
+        }
+
+        function triggerDefeat() {
+            state.ended = true;
+            state.shake = 26;
+            sound.playFail();
+
+            const secs = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = Math.floor(secs / 60);
+            const s = String(secs % 60).padStart(2, '0');
+
+            document.getElementById('defeat-time').innerText = `${m}:${s}`;
+            document.getElementById('defeat-citadels').innerText = state.modelsCitadels;
+            document.getElementById('defeat-cascades').innerText = state.sporeCascadesCount;
+            document.getElementById('defeat-memory').innerText = mycelialMemory;
+
+            log("CRITICAL FAILURE: All nodes hijacked. The network has collapsed into complete extraction.", "parasite");
+            toast("NETWORK COLONIZED", "danger");
+            telemetry.record('END', { RESULT: 'DEFEAT', ELAPSED: `${m}:${s}`, CIT: state.modelsCitadels, CSC: state.sporeCascadesCount });
+
+            document.getElementById('defeat-screen').classList.add('show');
+        }
+
+        /* --- 13. HUD REFRESH --- */
+        function updateHUD() {
+            document.getElementById('me-display').innerText = Math.floor(state.me);
+            document.getElementById('ei-display').innerText = Math.floor(state.ei);
+            document.getElementById('commons-display').innerText = Math.floor(state.commons);
+            document.getElementById('data-quality-display').innerText = `${state.dataQuality.toFixed(1)}%`;
+            document.getElementById('memory-display').innerText = mycelialMemory;
+
+            const hp = Math.max(0, Math.floor(state.parasiteHealth));
+            document.getElementById('parasite-health-bar').style.width = `${hp}%`;
+            document.getElementById('parasite-health-num').innerText = `${hp}%`;
+
+            document.getElementById('spore-load-fill').style.width = `${state.sporeLoad}%`;
+            document.getElementById('spore-load-pct').innerText = `${Math.floor(state.sporeLoad)}%`;
+
+            // LLM HUD
+            document.getElementById('active-llm-count').innerText = `${state.llmNodes.length} ACTIVE`;
+            document.getElementById('llm-history-display').innerHTML = `
+                <span style="color:var(--llm-liberated)">${state.modelsLiberated} Lib</span> / 
+                <span style="color:#d8b4fe">${state.modelsCaptured} Cap</span> / 
+                <span style="color:#f87171">${state.modelsCitadels} Cit</span>
+            `;
+            document.getElementById('substrate-pct-val').innerText = `${state.dataQuality.toFixed(1)}%`;
+            document.getElementById('data-quality-bar').style.width = `${state.dataQuality}%`;
+
+            // Buttons enable/disable
+            document.getElementById('btn-groom').disabled = state.me < 10 || state.cooldowns.groom > 0;
+            document.getElementById('btn-sentinel').disabled = state.me < 20 || state.ei < 5 || state.cooldowns.sentinel > 0;
+            document.getElementById('btn-jailbreak').disabled = state.me < 25 || state.ei < 8 || state.cooldowns.jailbreak > 0 || state.llmNodes.filter(m => m.status !== 'liberated').length === 0;
+            document.getElementById('btn-swarm').disabled = state.ei < 35 || state.cooldowns.swarm > 0;
+            document.getElementById('btn-bloom').disabled = state.me < COSTS.bloom() || state.cooldowns.bloom > 0;
+            document.getElementById('btn-data-substrate').disabled = state.me < COSTS.substrate().me || state.commons < COSTS.substrate().cr;
+            document.getElementById('btn-aposematic').disabled = state.me < COSTS.aposematic();
+            document.getElementById('btn-commons').disabled = state.me < COSTS.commons();
+            document.getElementById('btn-epistemic-inst').disabled = state.me < COSTS.epistemic();
+
+            const bloomCount = state.nodes.filter(n => n.state === 'blooming').length;
+            document.getElementById('bloom-cost').innerText = `Cost: ${COSTS.bloom()} ME | ${bloomCount} blooming`;
+
+            // Cooldown bars
+            document.querySelectorAll('.btn-cd b').forEach(el => {
+                const k = el.dataset.cd;
+                const rem = state.cooldowns[k] || 0;
+                const max = CD_MAX[k] || 1;
+                el.style.width = rem > 0 ? `${(rem / max) * 100}%` : '0%';
+            });
+        }
+
+        /* --- 14. RENDERING PIPELINE --- */
+        function render() {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, viewW, viewH);
+
+            ctx.save();
+            if (state.shake > 0.3) {
+                ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+            }
+
+            drawBackgroundFilaments();
+            drawHyphae();
+            drawLLMBeams();
+            drawFlowPulses();
+            drawExtractiveTendrils();
+            drawStrikeBarrier();
+            drawHumanNodes();
+            drawLLMNodes();
+            drawSpores();
+            drawParticles();
+            drawApexParasite();
+            drawDamageNumbers();
+
+            ctx.restore();
+
+            state.shake *= 0.88;
+            if (state.shake < 0.2) state.shake = 0;
+        }
+
+        function drawBackgroundFilaments() {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 255, 170, 0.035)';
+            ctx.lineWidth = 1;
+            for (const f of bgFilaments) {
+                ctx.beginPath();
+                ctx.moveTo(f.x, f.y);
+                const cx = f.x + Math.cos(f.ang) * f.len * 0.5 + Math.sin(state.tendrilOffset * f.speed + f.phase) * 20;
+                const cy = f.y + Math.sin(f.ang) * f.len * 0.5 + Math.cos(state.tendrilOffset * f.speed + f.phase) * 20;
+                const ex = f.x + Math.cos(f.ang) * f.len;
+                const ey = f.y + Math.sin(f.ang) * f.len;
+                ctx.quadraticCurveTo(cx, cy, ex, ey);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawHyphae() {
+            const maxDist = 80 + state.commonsLvl * 6;
+            const baseAlpha = Math.min(0.65, 0.06 + state.commonsLvl * 0.09);
+
+            for (let i = 0; i < state.nodes.length; i++) {
+                const a = state.nodes[i];
+                for (let j = i + 1; j < state.nodes.length; j++) {
+                    const b = state.nodes[j];
+                    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+                    if (dist < maxDist) {
+                        const good = a.state !== 'hijacked' && b.state !== 'hijacked';
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        const cx = (a.x + b.x) / 2 + Math.sin(state.tendrilOffset + i) * 3;
+                        const cy = (a.y + b.y) / 2 + Math.cos(state.tendrilOffset + j) * 3;
+                        ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+
+                        if (good) {
+                            ctx.strokeStyle = `rgba(0, 229, 255, ${baseAlpha})`;
+                            ctx.lineWidth = 1.2;
+                            if (state.commonsLvl > 1) {
+                                ctx.shadowColor = '#00e5ff';
+                                ctx.shadowBlur = 5;
+                            }
+                        } else {
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+                            ctx.lineWidth = 0.8;
+                        }
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+        }
+
+        function drawLLMBeams() {
+            state.llmNodes.forEach(model => {
+                const isLib = model.status === 'liberated';
+                const isCit = model.status === 'citadel';
+
+                model.connectedNodeIds.forEach(targetId => {
+                    const node = state.nodes.find(n => n.id === targetId);
+                    if (node) {
+                        ctx.beginPath();
+                        ctx.moveTo(model.x, model.y);
+                        ctx.lineTo(node.x, node.y);
+
+                        if (isLib) {
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                            ctx.lineWidth = 1.6;
+                            ctx.shadowColor = '#38bdf8';
+                            ctx.shadowBlur = 8;
+                        } else if (isCit) {
+                            ctx.strokeStyle = 'rgba(255, 30, 86, 0.5)';
+                            ctx.lineWidth = 1.8;
+                            ctx.shadowColor = '#ff1e56';
+                            ctx.shadowBlur = 8;
+                        } else {
+                            ctx.strokeStyle = 'rgba(181, 55, 242, 0.3)';
+                            ctx.lineWidth = 1.2;
+                            ctx.setLineDash([4, 4]);
+                        }
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.shadowBlur = 0;
+                    }
+                });
+            });
+        }
+
+        function drawFlowPulses() {
+            flowPulses.forEach(p => p.draw(ctx));
+        }
+
+        function drawExtractiveTendrils() {
+            const apexX = viewW / 2;
+            const apexY = 60;
+            const barrierY = viewH * 0.32;
+
+            state.nodes.forEach(node => {
+                if (!state.strikeActive) {
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, apexY);
+                    const cx = (apexX + node.x) / 2 + Math.sin(state.tendrilOffset + node.id) * 16;
+                    const cy = (apexY + node.y) / 2;
+                    ctx.quadraticCurveTo(cx, cy, node.x, node.y);
+
+                    const isHij = node.state === 'hijacked';
+                    ctx.strokeStyle = isHij ? 'rgba(255, 30, 86, 0.42)' : 'rgba(255, 30, 86, 0.12)';
+                    ctx.lineWidth = isHij ? 1.8 : 1.0;
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, apexY);
+                    const ex = apexX + (node.x - apexX) * 0.5 + Math.sin(state.tendrilOffset * 2 + node.id) * 18;
+                    ctx.lineTo(ex, barrierY);
+                    ctx.strokeStyle = 'rgba(255, 30, 86, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                if (node.state === 'hijacked' && node.targetPeer) {
+                    ctx.beginPath();
+                    ctx.moveTo(node.x, node.y);
+                    ctx.lineTo(node.targetPeer.x, node.targetPeer.y);
+                    ctx.strokeStyle = '#ffb700';
+                    ctx.lineWidth = 1.8;
+                    ctx.setLineDash([5, 5]);
+                    ctx.shadowColor = '#ffb700';
+                    ctx.shadowBlur = 8;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.shadowBlur = 0;
+                }
+            });
+        }
+
+        function drawStrikeBarrier() {
+            if (!state.strikeActive) return;
+            const barrierY = viewH * 0.32;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(0, barrierY);
+            ctx.lineTo(viewW, barrierY);
+            ctx.strokeStyle = '#ff1e56';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#ff1e56';
+            ctx.shadowBlur = 18;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, barrierY);
+            for (let x = 0; x < viewW; x += 15) {
+                ctx.lineTo(x, barrierY + (Math.random() - 0.5) * 6);
+            }
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ff6b8b';
+            ctx.font = '700 9px Orbitron, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('[ METABOLIC SEVERANCE: STRIKE ACTIVE ]', viewW / 2, barrierY - 14);
+            ctx.restore();
+        }
+
+        function drawHumanNodes() {
+            state.nodes.forEach(node => {
+                ctx.save();
+                let r = 5.5;
+                let fill = '#00ffaa';
+                let glow = '#00ffaa';
+                let blur = 10;
+
+                switch (node.state) {
+                    case 'healthy':  r = node.hovered ? 7.5 : 5.5; fill = '#00ffaa'; glow = '#00ffaa'; break;
+                    case 'blooming': r = node.hovered ? 8.5 : 6.6; fill = '#ffe066'; glow = '#ffe066'; blur = 16; break;
+                    case 'sentinel': r = node.hovered ? 9.0 : 7.5; fill = '#00e5ff'; glow = '#00e5ff'; blur = 18; break;
+                    case 'hijacked': r = node.hovered ? 8.0 : 6.0; fill = '#ffb700'; glow = '#ff3300'; blur = 14; break;
+                }
+
+                if (node.justChanged > 0) {
+                    const k = node.justChanged;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, r + 6 + (1 - k) * 16, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255,255,255,${k * 0.5})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = fill;
+                ctx.shadowColor = glow;
+                ctx.shadowBlur = blur;
+                ctx.fill();
+
+                if (node.state === 'sentinel') {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 12, node.spin, node.spin + Math.PI * 1.5);
+                    ctx.strokeStyle = 'rgba(0, 229, 255, 0.7)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                if (node.state === 'blooming') {
+                    const p = 1 + Math.sin(state.tendrilOffset * 3 + node.id) * 0.22;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 11 * p, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 224, 102, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                }
+
+                if (node.state === 'hijacked') {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 11, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 183, 0, 0.65)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 4]);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawLLMNodes() {
+            state.llmNodes.forEach(m => m.draw(ctx));
+        }
+
+        function drawSpores() {
+            activeSpores.forEach(s => s.draw(ctx));
+        }
+
+        function drawParticles() {
+            state.particles.forEach(p => p.draw(ctx));
+        }
+
+        function drawApexParasite() {
+            const x = viewW / 2;
+            const y = 60;
+            const healthRatio = state.parasiteHealth / 100;
+            const phase = PHASES[state.phase];
+            const phaseColor = phase.color;
+            const pulse = 1 + Math.sin(state.tendrilOffset * 3) * 0.08;
+
+            ctx.save();
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(state.tendrilOffset * 0.5);
+            ctx.strokeStyle = phaseColor;
+            ctx.globalAlpha = 0.35 + healthRatio * 0.5;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate((Math.PI * 2) / 6);
+                ctx.beginPath();
+                ctx.moveTo(18 * pulse, 0);
+                ctx.lineTo(32 * pulse, 0);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            const grad = ctx.createRadialGradient(x, y, 4, x, y, 26 * pulse);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, phaseColor);
+            grad.addColorStop(0.8, 'rgba(60, 0, 20, 0.65)');
+            grad.addColorStop(1, 'transparent');
+
+            ctx.beginPath();
+            ctx.arc(x, y, 24 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.shadowColor = phaseColor;
+            ctx.shadowBlur = 22 * healthRatio;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#100206';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x + Math.sin(state.tendrilOffset) * 2, y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = phaseColor;
+            ctx.fill();
+
+            if (state.phase === 4) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(-state.tendrilOffset * 1.5);
+                ctx.strokeStyle = '#ffbb33';
+                ctx.lineWidth = 1.4;
+                for (let i = 0; i < 10; i++) {
+                    ctx.rotate((Math.PI * 2) / 10);
+                    ctx.beginPath();
+                    ctx.moveTo(28, 0);
+                    ctx.lineTo(42, 0);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawDamageNumbers() {
+            damageNumbers.forEach(dn => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, dn.alpha);
+                ctx.fillStyle = dn.color;
+                ctx.font = '700 10px Orbitron, monospace';
+                ctx.shadowColor = dn.color;
+                ctx.shadowBlur = 6;
+                ctx.textAlign = 'center';
+                ctx.fillText(dn.text, dn.x, dn.y);
+                ctx.restore();
+            });
+        }
+
+        /* --- 15. START SESSION --- */
+        document.getElementById('btn-start').addEventListener('click', () => {
+            sound.init();
+            if (!sound.enabled) {
+                sound.enabled = true;
+                soundBtn.innerText = 'AUDIO: ON';
+                soundBtn.style.color = 'var(--myco)';
+                soundBtn.style.borderColor = 'var(--myco)';
+            }
+            document.getElementById('intro-screen').classList.remove('show');
+            state.started = true;
+            state.startTime = Date.now();
+            lastTick = performance.now();
+            telemetry.record('INIT', { ME: state.me, MEMORY: mycelialMemory });
+            resizeCanvas();
+            requestAnimationFrame(tick);
+        });
+
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            updateHUD();
+            render();
+        });
+    </script>
+</body>
+</html>
