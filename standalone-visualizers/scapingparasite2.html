@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamorphosis: The Mycorrhizal Protocol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05070a;
+            --panel: #0b1118;
+            --panel-translucent: rgba(11, 17, 24, 0.78);
+            --border: #182838;
+            --border-glow: rgba(0, 255, 170, 0.15);
+            --text: #d8e2ec;
+            --text-muted: #5e748d;
+            
+            --parasite: #ff1e56;
+            --parasite-glow: rgba(255, 30, 86, 0.4);
+            --parasite-dim: rgba(255, 30, 86, 0.12);
+            
+            --myco: #00ffaa;
+            --myco-glow: rgba(0, 255, 170, 0.35);
+            --myco-dim: rgba(0, 255, 170, 0.08);
+
+            --commons: #00e5ff;
+            --commons-glow: rgba(0, 229, 255, 0.35);
+
+            --warning: #ffb700;
+            --warning-glow: rgba(255, 183, 0, 0.3);
+            
+            --font-mono: 'Fira Code', monospace;
+            --font-display: 'Orbitron', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #150610 0%, transparent 60%),
+                radial-gradient(circle at 10% 90%, #031317 0%, transparent 50%);
+        }
+
+        /* Scanlines overlay */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.6;
+        }
+
+        /* Header */
+        header {
+            padding: 12px 24px;
+            background: rgba(7, 11, 16, 0.9);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-symbol {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--myco);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 10px var(--myco-glow);
+            position: relative;
+        }
+        .logo-symbol::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--myco);
+            border-radius: 50%;
+        }
+
+        .title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px var(--myco-glow);
+        }
+
+        .sub-title {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sound-toggle {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 10px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+        .sound-toggle:hover {
+            border-color: var(--myco);
+            color: var(--myco);
+        }
+
+        /* Layout Grid */
+        main {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr 1fr;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Viewport Canvas */
+        .viewport {
+            position: relative;
+            background: radial-gradient(circle at 50% 8%, #1f0b17 0%, #05080c 75%);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        .viewport-overlay {
+            position: absolute;
+            top: 18px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .parasite-monitor {
+            background: rgba(15, 6, 12, 0.85);
+            border: 1px solid rgba(255, 30, 86, 0.4);
+            padding: 10px 14px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+        }
+
+        .parasite-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 15px;
+            font-size: 0.7rem;
+            color: var(--parasite);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            font-family: var(--font-display);
+        }
+
+        .parasite-bar-container {
+            width: 220px;
+            height: 7px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 30, 86, 0.3);
+            margin: 8px 0 6px 0;
+            overflow: hidden;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .parasite-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff1e56, #ff6b8b);
+            width: 100%;
+            transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 0 12px var(--parasite);
+        }
+
+        .parasite-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #ff9fb2;
+        }
+
+        .canvas-hint {
+            background: rgba(8, 14, 20, 0.7);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Action Columns */
+        .column {
+            padding: 18px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: var(--panel-translucent);
+            backdrop-filter: blur(10px);
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .column::-webkit-scrollbar {
+            width: 5px;
+        }
+        .column::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+
+        .column-header {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #fff;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .column-header .badge {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        /* Tactical Cards */
+        .card {
+            background: rgba(14, 21, 30, 0.85);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 255, 170, 0.3);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .card.active-state {
+            border-color: var(--parasite);
+            background: rgba(30, 10, 18, 0.85);
+            box-shadow: 0 0 20px rgba(255, 30, 86, 0.25);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .card-tag {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .tag-defense { background: rgba(0, 255, 170, 0.12); color: var(--myco); border: 1px solid rgba(0, 255, 170, 0.2); }
+        .tag-commons { background: rgba(0, 229, 255, 0.12); color: var(--commons); border: 1px solid rgba(0, 229, 255, 0.2); }
+        .tag-strike  { background: rgba(255, 30, 86, 0.15); color: #ff85a1; border: 1px solid rgba(255, 30, 86, 0.3); }
+
+        .btn {
+            background: #111a24;
+            color: var(--text);
+            border: 1px solid #22374d;
+            padding: 11px 14px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: left;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+        .btn:hover:not(:disabled)::after {
+            transform: translateX(100%);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #162638;
+            border-color: var(--myco);
+            color: #fff;
+            box-shadow: 0 0 12px var(--myco-dim);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            border-color: #17222d;
+            background: #0b1118;
+        }
+
+        .btn-strike {
+            border-color: rgba(255, 30, 86, 0.5);
+            background: rgba(25, 8, 14, 0.8);
+            color: #ff99aa;
+        }
+
+        .btn-strike:hover:not(:disabled) {
+            border-color: var(--parasite);
+            background: rgba(45, 10, 22, 0.9);
+            box-shadow: 0 0 16px var(--parasite-glow);
+        }
+
+        .btn-strike.active {
+            background: var(--parasite);
+            color: #fff;
+            border-color: #fff;
+            font-weight: 700;
+            box-shadow: 0 0 24px var(--parasite);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 15px var(--parasite); }
+            50% { box-shadow: 0 0 30px var(--parasite), 0 0 50px rgba(255,30,86,0.5); }
+        }
+
+        .cost {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .description {
+            font-size: 0.7rem;
+            color: #8fa5bc;
+            line-height: 1.45;
+        }
+
+        /* Pulse Button */
+        .btn-pulse-generator {
+            background: linear-gradient(135deg, #10242a, #0b1820);
+            border: 1px solid rgba(0, 255, 170, 0.4);
+            color: var(--myco);
+            padding: 14px;
+            font-weight: 700;
+        }
+        .btn-pulse-generator:hover:not(:disabled) {
+            border-color: var(--myco);
+            box-shadow: 0 0 20px var(--myco-glow);
+        }
+
+        /* Terminal Console */
+        .terminal {
+            height: 140px;
+            background: #040608;
+            border-top: 1px solid var(--border);
+            padding: 10px 18px;
+            font-size: 0.7rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+            box-shadow: inset 0 6px 15px rgba(0,0,0,0.6);
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+        .log-time {
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            min-width: 60px;
+        }
+        .log-myco { color: var(--myco); text-shadow: 0 0 6px var(--myco-glow); }
+        .log-parasite { color: var(--parasite); text-shadow: 0 0 6px var(--parasite-glow); }
+        .log-warn { color: var(--warning); }
+        .log-commons { color: var(--commons); }
+
+        /* Metamorphosis Win Screen */
+        .metamorphosis-banner {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, #031c18 0%, #02070a 90%);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 30px;
+            backdrop-filter: blur(14px);
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .win-badge {
+            font-size: 0.75rem;
+            font-family: var(--font-display);
+            letter-spacing: 3px;
+            color: var(--commons);
+            margin-bottom: 12px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.1);
+        }
+
+        .metamorphosis-banner h1 {
+            color: var(--myco);
+            font-family: var(--font-display);
+            font-size: 2.3rem;
+            letter-spacing: 3px;
+            margin-bottom: 24px;
+            text-shadow: 0 0 35px var(--myco-glow);
+        }
+
+        .metamorphosis-banner p {
+            max-width: 640px;
+            line-height: 1.8;
+            margin-bottom: 35px;
+            color: #b9d3c8;
+            font-size: 0.88rem;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 500px;
+            width: 100%;
+            margin-bottom: 35px;
+            border-top: 1px solid rgba(0,255,170,0.2);
+            border-bottom: 1px solid rgba(0,255,170,0.2);
+            padding: 15px 0;
+        }
+
+        .summary-val {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: #fff;
+        }
+        .summary-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Tooltip */
+        #node-tooltip {
+            position: absolute;
+            display: none;
+            background: rgba(10, 16, 24, 0.95);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            pointer-events: none;
+            z-index: 50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <div class="logo-symbol"></div>
+            <div>
+                <div class="title">Topology: Metamorphosis</div>
+                <div class="sub-title">Distributed Mycorrhizal Counter-Extraction Grid</div>
+            </div>
+        </div>
+
+        <div class="hud-stats">
+            <div class="stat-item">
+                <span class="stat-label">Metabolic Energy (ME)</span>
+                <span class="stat-value" id="me-display" style="color: #ffffff;">25</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Epistemic Immunity (EI)</span>
+                <span class="stat-value" id="ei-display" style="color: var(--myco);">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Commons Reserve</span>
+                <span class="stat-value" id="commons-display" style="color: var(--commons);">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Extractive Drag Friction</span>
+                <span class="stat-value" id="drag-display" style="color: var(--warning);">1.0x</span>
+            </div>
+            <button class="sound-toggle" id="btn-sound">AUDIO: OFF</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Canvas/Topology View -->
+        <div class="viewport">
+            <div class="viewport-overlay">
+                <div class="parasite-monitor">
+                    <div class="parasite-header">
+                        <span>APEX EXTRACTIVE ENTITY</span>
+                        <span id="parasite-health-num">100%</span>
+                    </div>
+                    <div class="parasite-bar-container">
+                        <div class="parasite-bar" id="parasite-health-bar"></div>
+                    </div>
+                    <div class="parasite-meta">
+                        <span>Siphon Drain Rate</span>
+                        <span id="parasite-drain-rate">1.5 ME/s</span>
+                    </div>
+                </div>
+
+                <div class="canvas-hint">
+                    TIP: Click hijacked nodes directly to allogroom
+                </div>
+            </div>
+
+            <canvas id="networkCanvas"></canvas>
+            <div id="node-tooltip"></div>
+        </div>
+
+        <!-- Tactical Column: Epistemic & Conflict -->
+        <div class="column">
+            <div class="column-header">
+                <span>Epistemic & Network Defense</span>
+                <span class="badge">Tactics</span>
+            </div>
+
+            <!-- Manual Generate Action -->
+            <button class="btn btn-pulse-generator" id="btn-pulse">
+                <b>Autonomous Pulse</b>
+                <span class="cost">+2.0 ME | Manual Generation</span>
+                <span class="description">Generate metabolic energy through self-directed human activity and creative surplus.</span>
+            </button>
+
+            <!-- Allogrooming -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Allogrooming & Inoculation</span>
+                    <span class="card-tag tag-defense">Immunity</span>
+                </div>
+                <div class="description">
+                    Ants groom spores off their nestmates before infection takes hold. Scrub neuro-parasitic spores, clearing lateral hatred and re-integrating peers into coordination.
+                </div>
+                <button class="btn" id="btn-groom">
+                    <b>Deploy Allogrooming</b>
+                    <span class="cost">Cost: 10 ME | Scrub Spore</span>
+                </button>
+            </div>
+
+            <!-- Re-orient Vector -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Vertical Re-orientation</span>
+                    <span class="card-tag tag-defense">Ideology</span>
+                </div>
+                <div class="description">
+                    <em>"Cut the fungus, don't fight the ant."</em> Re-routes misplaced horizontal proxy rage vertically into structured systemic resistance against the Apex Extractor.
+                </div>
+                <button class="btn" id="btn-vector">
+                    <b>Inoculate Sentinel Node</b>
+                    <span class="cost">Cost: 20 ME + 5 EI</span>
+                </button>
+            </div>
+
+            <!-- Aposematic Friction -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Aposematic Toxicity / Sabotage</span>
+                    <span class="card-tag tag-strike">Metabolic Drag</span>
+                </div>
+                <div class="description">
+                    Like the monarch caterpillar absorbing milkweed cardenolides, make extraction metabolically toxic. Punishes the parasite whenever it drains biomass.
+                </div>
+                <button class="btn" id="btn-aposematic">
+                    <b>Fortify Chemical Friction</b>
+                    <span class="cost" id="aposematic-cost">Cost: 50 ME | Level 0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Structural Column: Decoupling & Commons -->
+        <div class="column">
+            <div class="column-header">
+                <span>Metabolic Decoupling</span>
+                <span class="badge">Dual Power</span>
+            </div>
+
+            <!-- Dual Power / Commons Engine -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Found Alternate Commons</span>
+                    <span class="card-tag tag-commons">Infrastructure</span>
+                </div>
+                <div class="description">
+                    Mutual-aid logistics, autonomous clinical pods, and distributed energy. Weaves horizontal hyphal cords so nodes no longer rely on vertical siphons for survival.
+                </div>
+                <button class="btn" id="btn-commons">
+                    <b>Expand Material Commons</b>
+                    <span class="cost" id="commons-cost">Cost: 30 ME | Level 0</span>
+                </button>
+            </div>
+
+            <!-- Epistemic Institution -->
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-title">Epistemic Institute</span>
+                    <span class="card-tag tag-defense">Autonomy</span>
+                </div>
+                <div class="description">
+                    Distributed radical pedagogy and independent inquiry. Continuously produces Epistemic Immunity (EI) to autonomously auto-groom nodes against psy-ops.
+                </div>
+                <button class="btn" id="btn-epistemic-inst">
+                    <b>Endow Epistemic Collective</b>
+                    <span class="cost" id="epistemic-cost">Cost: 40 ME | Level 0</span>
+                </button>
+            </div>
+
+            <!-- General Strike Engine -->
+            <div class="card" id="strike-card">
+                <div class="card-top">
+                    <span class="card-title">General Strike Protocol</span>
+                    <span class="card-tag tag-strike">Severance</span>
+                </div>
+                <div class="description">
+                    Direct metabolic blockade. Clamps shut all extractive vertical cords. The parasite rapidly starves, but hosts consume Commons reserves. If reserves hit 0, the strike collapses.
+                </div>
+                <button class="btn btn-strike" id="btn-strike">
+                    <b>Sever Extractive Edge</b>
+                    <span class="cost" id="strike-status">Edge Severed: INACTIVE</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Terminal -->
+    <div class="terminal" id="terminal">
+        <div class="log-entry">
+            <span class="log-time">[00:00:00]</span>
+            <span class="log-myco">> SYSTEM INITIALIZED: Topology registered as hierarchical hyperparasitic tree.</span>
+        </div>
+        <div class="log-entry">
+            <span class="log-time">[00:00:01]</span>
+            <span>> DIAGNOSTIC: Vertical cords siphoning base surplus. Lateral proxy spores detected in atmosphere.</span>
+        </div>
+    </div>
+
+    <!-- Win Screen -->
+    <div class="metamorphosis-banner" id="win-screen">
+        <div class="win-badge">TOPOLOGICAL METAMORPHOSIS COMPLETE</div>
+        <h1>THE HYPERPARASITE HAS COLLAPSED</h1>
+        <p>
+            The apex extractive siphon has starved and shattered. The vertical parasitic tree has withered away.
+            <br><br>
+            In its place breathes a resilient, horizontal, bioluminescent <b>Mycorrhizal Commons</b>: self-repairing, metabolically sovereign, and bound by collective epistemic immunity.
+        </p>
+
+        <div class="stats-summary">
+            <div>
+                <div class="summary-val" id="summary-time">0:00</div>
+                <div class="summary-label">Metamorphosis Time</div>
+            </div>
+            <div>
+                <div class="summary-val" id="summary-ei">0</div>
+                <div class="summary-label">Final Epistemic Immunity</div>
+            </div>
+            <div>
+                <div class="summary-val" id="summary-commons">0</div>
+                <div class="summary-label">Commons Reserves</div>
+            </div>
+        </div>
+
+        <button class="btn btn-pulse-generator" onclick="location.reload()" style="padding: 14px 28px; font-size: 0.9rem;">
+            Re-Seed Ecology
+        </button>
+    </div>
+
+    <script>
+        /* --- AUDIO SYNTHESIZER (Pure Web Audio, Zero Dependencies) --- */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            }
+
+            playPulse() {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.13);
+            }
+
+            playGroom() {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                [440, 660, 880].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + (idx * 0.04));
+                    gain.gain.setValueAtTime(0.08, now + (idx * 0.04));
+                    gain.gain.linearRampToValueAtTime(0.001, now + (idx * 0.04) + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + (idx * 0.04));
+                    osc.stop(now + (idx * 0.04) + 0.16);
+                });
+            }
+
+            playAlert() {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.linearRampToValueAtTime(280, now + 0.18);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.linearRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            }
+
+            playStrike(active) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = active ? 'square' : 'sine';
+                osc.frequency.setValueAtTime(active ? 90 : 180, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+        }
+
+        const sound = new SoundEngine();
+        const soundBtn = document.getElementById('btn-sound');
+        soundBtn.addEventListener('click', () => {
+            sound.init();
+            sound.enabled = !sound.enabled;
+            soundBtn.innerText = sound.enabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+            soundBtn.style.color = sound.enabled ? 'var(--myco)' : 'var(--text-muted)';
+            soundBtn.style.borderColor = sound.enabled ? 'var(--myco)' : 'var(--border)';
+            if (sound.enabled) sound.playPulse();
+        });
+
+        /* --- GAME ENGINE & STATE --- */
+        const state = {
+            startTime: Date.now(),
+            me: 25,
+            ei: 0,
+            commons: 0,
+            commonsLvl: 0,
+            epistemicLvl: 0,
+            aposematicLvl: 0,
+            parasiteHealth: 100,
+            strikeActive: false,
+            parasiteDrainBase: 1.5,
+            nodes: [],
+            totalNodes: 30,
+            particles: [],
+            tendrilOffset: 0
+        };
+
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('node-tooltip');
+
+        class Node {
+            constructor(id, x, y) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.baseX = x;
+                this.baseY = y;
+                this.state = 'healthy'; // 'healthy', 'hijacked', 'resistant'
+                this.targetPeer = null;
+                this.phase = Math.random() * Math.PI * 2;
+                this.radius = 6;
+                this.hovered = false;
+                this.infectedTime = 0;
+            }
+
+            update(dt) {
+                this.phase += dt * 1.5;
+                this.x = this.baseX + Math.sin(this.phase) * 3;
+                this.y = this.baseY + Math.cos(this.phase * 0.8) * 3;
+
+                if (this.state === 'hijacked') {
+                    // Shiver erratic behavior
+                    this.x += (Math.random() - 0.5) * 2;
+                    this.y += (Math.random() - 0.5) * 2;
+                    this.infectedTime += dt;
+                } else {
+                    this.infectedTime = 0;
+                }
+            }
+        }
+
+        // Floating particles (bioluminescent spores & extractive sparks)
+        class Particle {
+            constructor(x, y, color, vx, vy, life, size = 2) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.vx = vx;
+                this.vy = vy;
+                this.life = life;
+                this.maxLife = life;
+                this.size = size;
+            }
+            update(dt) {
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+                this.life -= dt;
+            }
+            draw(ctx) {
+                const alpha = Math.max(0, this.life / this.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Nutrient flow along edges
+        class FlowPulse {
+            constructor(startNode, endNode, color, speed = 1) {
+                this.start = startNode;
+                this.end = endNode;
+                this.color = color;
+                this.progress = 0;
+                this.speed = speed;
+                this.alive = true;
+            }
+            update(dt) {
+                this.progress += this.speed * dt;
+                if (this.progress >= 1) this.alive = false;
+            }
+            draw(ctx) {
+                const curX = this.start.x + (this.end.x - this.start.x) * this.progress;
+                const curY = this.start.y + (this.end.y - this.start.y) * this.progress;
+                ctx.save();
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(curX, curY, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const flowPulses = [];
+
+        function initNodes() {
+            state.nodes = [];
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            const count = state.totalNodes;
+            const startY = h * 0.44;
+            const usableH = h * 0.50;
+            const paddingX = w * 0.08;
+
+            for (let i = 0; i < count; i++) {
+                // Organic scattering
+                const rx = paddingX + Math.random() * (w - paddingX * 2);
+                const ry = startY + Math.random() * usableH;
+                state.nodes.push(new Node(i, rx, ry));
+            }
+
+            // Simple relaxation step to avoid overlapping clusters
+            for (let step = 0; step < 8; step++) {
+                for (let i = 0; i < state.nodes.length; i++) {
+                    for (let j = i + 1; j < state.nodes.length; j++) {
+                        const a = state.nodes[i];
+                        const b = state.nodes[j];
+                        const dx = b.baseX - a.baseX;
+                        const dy = b.baseY - a.baseY;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 46 && dist > 0.01) {
+                            const push = (46 - dist) / 2;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            a.baseX -= nx * push;
+                            a.baseY -= ny * push;
+                            b.baseX += nx * push;
+                            b.baseY += ny * push;
+                        }
+                    }
+                }
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            initNodes();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /* --- TERMINAL LOGGER --- */
+        function getElapsedTimestamp() {
+            const secs = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            return `[00:${m}:${s}]`;
+        }
+
+        function log(msg, type = '') {
+            const term = document.getElementById('terminal');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            const time = document.createElement('span');
+            time.className = 'log-time';
+            time.innerText = getElapsedTimestamp();
+            
+            const text = document.createElement('span');
+            text.className = `log-${type}`;
+            text.innerText = `> ${msg}`;
+
+            entry.appendChild(time);
+            entry.appendChild(text);
+            term.appendChild(entry);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        /* --- USER ACTIONS --- */
+        function triggerPulse() {
+            state.me += 2;
+            sound.playPulse();
+
+            // Spawn floating text particle
+            const apexX = (canvas.width / (window.devicePixelRatio || 1)) / 2;
+            createDamageNumber(apexX + (Math.random() - 0.5) * 100, canvas.height * 0.45, "+2 ME", "var(--myco)");
+            updateHUD();
+        }
+
+        document.getElementById('btn-pulse').addEventListener('click', triggerPulse);
+
+        function groomNode(targetNode) {
+            if (state.me >= 10 && targetNode && targetNode.state === 'hijacked') {
+                state.me -= 10;
+                targetNode.state = 'healthy';
+                targetNode.targetPeer = null;
+                sound.playGroom();
+
+                // visual bursts
+                for (let i = 0; i < 15; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 20 + Math.random() * 60;
+                    state.particles.push(new Particle(
+                        targetNode.x, targetNode.y,
+                        '#00ffaa',
+                        Math.cos(ang) * spd, Math.sin(ang) * spd,
+                        0.6, 2.5
+                    ));
+                }
+
+                createDamageNumber(targetNode.x, targetNode.y - 12, "GROOMED", "#00ffaa");
+                log("Allogrooming applied: Spore scrubbed. Node reintegrated.", "myco");
+                updateHUD();
+                return true;
+            }
+            return false;
+        }
+
+        document.getElementById('btn-groom').addEventListener('click', () => {
+            const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+            if (hijacked.length > 0) {
+                groomNode(hijacked[Math.floor(Math.random() * hijacked.length)]);
+            } else {
+                log("No nodes currently hijacked.", "warn");
+            }
+        });
+
+        document.getElementById('btn-vector').addEventListener('click', () => {
+            if (state.me >= 20 && state.ei >= 5) {
+                const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+                const target = hijacked.length > 0 ? hijacked[0] : state.nodes.find(n => n.state === 'healthy');
+                if (target) {
+                    state.me -= 20;
+                    state.ei -= 5;
+                    target.state = 'resistant';
+                    target.targetPeer = null;
+                    sound.playGroom();
+
+                    createDamageNumber(target.x, target.y - 14, "SENTINEL INOCULATED", "#00e5ff");
+                    log("Vertical Re-orientation: Lateral fighting aborted; sentinel node established.", "myco");
+                    updateHUD();
+                }
+            }
+        });
+
+        document.getElementById('btn-aposematic').addEventListener('click', () => {
+            const cost = Math.floor(50 * Math.pow(1.5, state.aposematicLvl));
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.aposematicLvl++;
+                sound.playGroom();
+                document.getElementById('aposematic-cost').innerText = `Cost: ${Math.floor(50 * Math.pow(1.5, state.aposematicLvl))} ME | Level ${state.aposematicLvl}`;
+                log(`Aposematic friction elevated to Lv.${state.aposematicLvl}: Extraction creates heavy metabolic rebound on parasite.`, "warn");
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-commons').addEventListener('click', () => {
+            const cost = Math.floor(30 * Math.pow(1.4, state.commonsLvl));
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.commonsLvl++;
+                sound.playGroom();
+                document.getElementById('commons-cost').innerText = `Cost: ${Math.floor(30 * Math.pow(1.4, state.commonsLvl))} ME | Level ${state.commonsLvl}`;
+                log(`Commons strengthened (Lv.${state.commonsLvl}): Horizontal mutual metabolism expanded.`, "commons");
+                updateHUD();
+            }
+        });
+
+        document.getElementById('btn-epistemic-inst').addEventListener('click', () => {
+            const cost = Math.floor(40 * Math.pow(1.4, state.epistemicLvl));
+            if (state.me >= cost) {
+                state.me -= cost;
+                state.epistemicLvl++;
+                sound.playGroom();
+                document.getElementById('epistemic-cost').innerText = `Cost: ${Math.floor(40 * Math.pow(1.4, state.epistemicLvl))} ME | Level ${state.epistemicLvl}`;
+                log(`Epistemic Institution endowed (Lv.${state.epistemicLvl}): Autonomous cognitive inoculation continuous.`, "myco");
+                updateHUD();
+            }
+        });
+
+        const strikeBtn = document.getElementById('btn-strike');
+        strikeBtn.addEventListener('click', () => {
+            if (!state.strikeActive) {
+                if (state.commons < 10) {
+                    log("Cannot strike: Insufficient Commons reserves (<10). Network would starve immediately.", "warn");
+                    sound.playAlert();
+                    return;
+                }
+                state.strikeActive = true;
+                strikeBtn.classList.add('active');
+                document.getElementById('strike-card').classList.add('active-state');
+                document.getElementById('strike-status').innerText = "Edge Severed: ACTIVE";
+                sound.playStrike(true);
+                log("GENERAL STRIKE DECLARED: Extractive cords severed! Metabolic blockade engaged.", "parasite");
+            } else {
+                state.strikeActive = false;
+                strikeBtn.classList.remove('active');
+                document.getElementById('strike-card').classList.remove('active-state');
+                document.getElementById('strike-status').innerText = "Edge Severed: INACTIVE";
+                sound.playStrike(false);
+                log("General Strike suspended: Vertical extraction re-penetrating host nodes.", "warn");
+            }
+            updateHUD();
+        });
+
+        /* --- DIRECT CANVAS INTERACTION (CLICK / HOVER) --- */
+        let mouseX = 0, mouseY = 0;
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+
+            let hovered = null;
+            state.nodes.forEach(node => {
+                const dist = Math.hypot(node.x - mouseX, node.y - mouseY);
+                if (dist < 15) {
+                    hovered = node;
+                    node.hovered = true;
+                } else {
+                    node.hovered = false;
+                }
+            });
+
+            if (hovered) {
+                tooltip.style.display = 'block';
+                tooltip.style.left = `${e.clientX + 15}px`;
+                tooltip.style.top = `${e.clientY - 15}px`;
+                tooltip.innerHTML = `
+                    <div style="font-weight:700; color:${hovered.state === 'healthy' ? 'var(--myco)' : hovered.state === 'hijacked' ? 'var(--warning)' : 'var(--commons)'}">
+                        Node #${hovered.id} [${hovered.state.toUpperCase()}]
+                    </div>
+                    <div style="color:var(--text-muted); font-size:0.65rem; margin-top:2px;">
+                        ${hovered.state === 'hijacked' ? 'Targeting peers! Click to Allogroom (-10 ME)' : 'Contributing to class surplus'}
+                    </div>
+                `;
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            let clickedNode = null;
+            state.nodes.forEach(node => {
+                if (Math.hypot(node.x - clickX, node.y - clickY) < 18) {
+                    clickedNode = node;
+                }
+            });
+
+            if (clickedNode && clickedNode.state === 'hijacked') {
+                groomNode(clickedNode);
+            } else {
+                // Clicking canvas gives small interactive pulse
+                triggerPulse();
+            }
+        });
+
+        /* Floating numbers */
+        const damageNumbers = [];
+        function createDamageNumber(x, y, text, color) {
+            damageNumbers.push({
+                x, y, text, color,
+                alpha: 1.0,
+                vy: -35
+            });
+        }
+
+        /* --- SPORE ATTACK CLASS --- */
+        class SporeMissile {
+            constructor(startX, startY, targetNode) {
+                this.x = startX;
+                this.y = startY;
+                this.target = targetNode;
+                this.alive = true;
+                this.speed = 180;
+            }
+            update(dt) {
+                const dx = this.target.x - this.x;
+                const dy = this.target.y - this.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 10) {
+                    this.alive = false;
+                    this.impact();
+                } else {
+                    this.x += (dx / dist) * this.speed * dt;
+                    this.y += (dy / dist) * this.speed * dt;
+                }
+            }
+            impact() {
+                if (state.ei >= 3) {
+                    state.ei -= 3;
+                    sound.playGroom();
+                    log("Neuro-parasitic spore intercepted & neutralized by social immunity.", "myco");
+                    createDamageNumber(this.target.x, this.target.y - 10, "BLOCKED", "var(--myco)");
+                } else {
+                    this.target.state = 'hijacked';
+                    const others = state.nodes.filter(n => n.id !== this.target.id);
+                    this.target.targetPeer = others[Math.floor(Math.random() * others.length)];
+                    sound.playAlert();
+                    log("Neurological Hijacking: Host captured by cultural proxy war. Fighting neighbor node!", "parasite");
+                    createDamageNumber(this.target.x, this.target.y - 10, "HIJACKED", "var(--warning)");
+                }
+                updateHUD();
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.fillStyle = '#ff8800';
+                ctx.shadowColor = '#ff3300';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const activeSpores = [];
+
+        /* --- MAIN SIMULATION LOOP --- */
+        let lastTick = performance.now();
+        let sporeTimer = 0;
+        let nutrientTimer = 0;
+
+        function tick(now) {
+            const dt = Math.min(0.1, (now - lastTick) / 1000);
+            lastTick = now;
+
+            state.tendrilOffset += dt * 2;
+
+            // 1. Passive Energy Generation from healthy & resistant nodes
+            const healthyCount = state.nodes.filter(n => n.state === 'healthy' || n.state === 'resistant').length;
+            const hijackedCount = state.nodes.filter(n => n.state === 'hijacked').length;
+            const resistantCount = state.nodes.filter(n => n.state === 'resistant').length;
+
+            state.me += (healthyCount * 0.45) * dt;
+            state.ei += ((state.epistemicLvl * 1.6) + (resistantCount * 0.55)) * dt;
+
+            // Commons generation
+            if (state.commonsLvl > 0) {
+                state.commons += (state.commonsLvl * 2.0) * dt;
+            }
+
+            // 2. Lateral Infighting Drain (Neuro-Parasite effect)
+            if (hijackedCount > 0) {
+                const lateralBurn = hijackedCount * 1.4 * dt;
+                state.me = Math.max(0, state.me - lateralBurn);
+            }
+
+            // 3. Spore infection mechanism
+            sporeTimer += dt;
+            const sporeInterval = Math.max(2.2, 5.5 - (100 - state.parasiteHealth) * 0.035);
+            if (sporeTimer > sporeInterval) {
+                sporeTimer = 0;
+                const healthies = state.nodes.filter(n => n.state === 'healthy');
+                if (healthies.length > 0) {
+                    const victim = healthies[Math.floor(Math.random() * healthies.length)];
+                    const apexX = (canvas.width / (window.devicePixelRatio || 1)) / 2;
+                    activeSpores.push(new SporeMissile(apexX, 55, victim));
+                }
+            }
+
+            // 4. Parasite Extraction & General Strike Mechanics
+            const toxicityDrag = 1 + (state.aposematicLvl * 0.45);
+            document.getElementById('drag-display').innerText = `${toxicityDrag.toFixed(1)}x`;
+
+            if (state.strikeActive) {
+                const strikeCostRate = 6.0;
+                state.commons -= strikeCostRate * dt;
+                
+                // Starve parasite
+                const starveRate = (2.8 * toxicityDrag) * dt;
+                state.parasiteHealth -= starveRate;
+
+                // Severance sparks
+                const w = canvas.width / (window.devicePixelRatio || 1);
+                const h = canvas.height / (window.devicePixelRatio || 1);
+                const barrierY = h * 0.36;
+                if (Math.random() < 0.3) {
+                    state.particles.push(new Particle(
+                        Math.random() * w, barrierY + (Math.random() - 0.5) * 8,
+                        '#ff2a5f',
+                        (Math.random() - 0.5) * 60, (Math.random() - 0.5) * 60,
+                        0.5, 3
+                    ));
+                }
+
+                if (state.commons <= 0) {
+                    state.commons = 0;
+                    state.strikeActive = false;
+                    strikeBtn.classList.remove('active');
+                    document.getElementById('strike-card').classList.remove('active-state');
+                    document.getElementById('strike-status').innerText = "Edge Severed: INACTIVE (Exhausted)";
+                    sound.playStrike(false);
+                    log("STRIKE COLLAPSED: Commons reserves hit 0! Nodes starved back into extraction.", "parasite");
+                }
+                document.getElementById('parasite-drain-rate').innerText = "0 (BLOCKED)";
+            } else {
+                // Normal extraction
+                const baseSiphon = (state.parasiteDrainBase + healthyCount * 0.16);
+                const actualDrain = Math.min(state.me, baseSiphon * dt);
+                state.me -= actualDrain;
+
+                // Aposematic toxicity kicks back
+                if (state.aposematicLvl > 0) {
+                    const poisonDamage = (state.aposematicLvl * 0.28) * dt;
+                    state.parasiteHealth -= poisonDamage;
+                }
+
+                document.getElementById('parasite-drain-rate').innerText = `${baseSiphon.toFixed(1)} ME/s`;
+            }
+
+            // Auto-grooming from autonomous Epistemic Institutions
+            if (state.epistemicLvl > 1 && Math.random() < 0.025 * state.epistemicLvl) {
+                const hijacked = state.nodes.filter(n => n.state === 'hijacked');
+                if (hijacked.length > 0) {
+                    hijacked[0].state = 'healthy';
+                    hijacked[0].targetPeer = null;
+                    createDamageNumber(hijacked[0].x, hijacked[0].y - 10, "AUTO-GROOMED", "#00ffaa");
+                }
+            }
+
+            // Visual nutrient pulses traveling along Commons
+            nutrientTimer += dt;
+            if (state.commonsLvl > 0 && nutrientTimer > 0.4) {
+                nutrientTimer = 0;
+                const pool = state.nodes.filter(n => n.state === 'healthy' || n.state === 'resistant');
+                if (pool.length >= 2) {
+                    const a = pool[Math.floor(Math.random() * pool.length)];
+                    // find close peer
+                    const b = pool.find(other => other.id !== a.id && Math.hypot(other.x - a.x, other.y - a.y) < 95);
+                    if (b) {
+                        flowPulses.push(new FlowPulse(a, b, '#00e5ff', 1.4));
+                    }
+                }
+            }
+
+            // Update Spores
+            for (let i = activeSpores.length - 1; i >= 0; i--) {
+                activeSpores[i].update(dt);
+                if (!activeSpores[i].alive) activeSpores.splice(i, 1);
+            }
+
+            // Update Flow Pulses
+            for (let i = flowPulses.length - 1; i >= 0; i--) {
+                flowPulses[i].update(dt);
+                if (!flowPulses[i].alive) flowPulses.splice(i, 1);
+            }
+
+            // Update Floating Damage Numbers
+            for (let i = damageNumbers.length - 1; i >= 0; i--) {
+                const dn = damageNumbers[i];
+                dn.y += dn.vy * dt;
+                dn.alpha -= dt * 1.2;
+                if (dn.alpha <= 0) damageNumbers.splice(i, 1);
+            }
+
+            // Update Particles
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                state.particles[i].update(dt);
+                if (state.particles[i].life <= 0) state.particles.splice(i, 1);
+            }
+
+            // Ambient spores gently drifting upwards
+            if (state.particles.length < 35 && Math.random() < 0.25) {
+                const w = canvas.width / (window.devicePixelRatio || 1);
+                const h = canvas.height / (window.devicePixelRatio || 1);
+                state.particles.push(new Particle(
+                    Math.random() * w,
+                    h - 10,
+                    'rgba(0, 255, 170, 0.4)',
+                    (Math.random() - 0.5) * 15,
+                    -15 - Math.random() * 20,
+                    4 + Math.random() * 3,
+                    1.5
+                ));
+            }
+
+            // Cap limits & Victory check
+            state.parasiteHealth = Math.max(0, state.parasiteHealth);
+            if (state.parasiteHealth <= 0) {
+                triggerWin();
+                return;
+            }
+
+            updateHUD();
+            render();
+            requestAnimationFrame(tick);
+        }
+
+        function triggerWin() {
+            const secs = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = Math.floor(secs / 60);
+            const s = String(secs % 60).padStart(2, '0');
+            document.getElementById('summary-time').innerText = `${m}:${s}`;
+            document.getElementById('summary-ei').innerText = Math.floor(state.ei);
+            document.getElementById('summary-commons').innerText = Math.floor(state.commons);
+            document.getElementById('win-screen').style.display = 'flex';
+            sound.playGroom();
+        }
+
+        function updateHUD() {
+            document.getElementById('me-display').innerText = Math.floor(state.me);
+            document.getElementById('ei-display').innerText = Math.floor(state.ei);
+            document.getElementById('commons-display').innerText = Math.floor(state.commons);
+
+            const healthPct = Math.max(0, Math.floor(state.parasiteHealth));
+            document.getElementById('parasite-health-bar').style.width = `${healthPct}%`;
+            document.getElementById('parasite-health-num').innerText = `${healthPct}%`;
+
+            // Enable/disable buttons based on cost
+            document.getElementById('btn-groom').disabled = state.me < 10;
+            document.getElementById('btn-vector').disabled = state.me < 20 || state.ei < 5;
+            document.getElementById('btn-aposematic').disabled = state.me < Math.floor(50 * Math.pow(1.5, state.aposematicLvl));
+            document.getElementById('btn-commons').disabled = state.me < Math.floor(30 * Math.pow(1.4, state.commonsLvl));
+            document.getElementById('btn-epistemic-inst').disabled = state.me < Math.floor(40 * Math.pow(1.4, state.epistemicLvl));
+        }
+
+        /* --- VISUAL RENDERING PIPELINE --- */
+        function render() {
+            const w = canvas.width / (window.devicePixelRatio || 1);
+            const h = canvas.height / (window.devicePixelRatio || 1);
+
+            ctx.clearRect(0, 0, w, h);
+
+            const apexX = w / 2;
+            const apexY = 55;
+
+            // 1. Draw Mycorrhizal Hyphae (Horizontal Commons Web)
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < state.nodes.length; i++) {
+                const a = state.nodes[i];
+                for (let j = i + 1; j < state.nodes.length; j++) {
+                    const b = state.nodes[j];
+                    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+                    if (dist < 85) {
+                        const bothGood = (a.state !== 'hijacked' && b.state !== 'hijacked');
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        // gentle curve
+                        const cx = (a.x + b.x) / 2 + Math.sin(state.tendrilOffset + i) * 3;
+                        const cy = (a.y + b.y) / 2 + Math.cos(state.tendrilOffset + j) * 3;
+                        ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+
+                        if (state.commonsLvl > 0 && bothGood) {
+                            ctx.strokeStyle = `rgba(0, 229, 255, ${Math.min(0.65, 0.15 + state.commonsLvl * 0.08)})`;
+                            ctx.shadowColor = '#00e5ff';
+                            ctx.shadowBlur = state.commonsLvl > 2 ? 6 : 0;
+                        } else {
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                            ctx.shadowBlur = 0;
+                        }
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+
+            // 2. Draw Nutrient Pulses traveling along Hyphae
+            flowPulses.forEach(p => p.draw(ctx));
+
+            // 3. Draw Extractive Siphons (Apex -> Nodes) or Severed State
+            const barrierY = h * 0.36;
+
+            state.nodes.forEach(node => {
+                node.update(0.016);
+
+                if (!state.strikeActive) {
+                    // Parasitic Extraction active: Writhing barbed tendrils
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, apexY);
+                    const ctrlX = (apexX + node.x) / 2 + Math.sin(state.tendrilOffset + node.id) * 18;
+                    const ctrlY = (apexY + node.y) / 2;
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, node.x, node.y);
+                    
+                    const isHijacked = node.state === 'hijacked';
+                    ctx.strokeStyle = isHijacked ? 'rgba(255, 30, 86, 0.35)' : 'rgba(255, 30, 86, 0.12)';
+                    ctx.lineWidth = isHijacked ? 1.8 : 1.0;
+                    ctx.stroke();
+                } else {
+                    // Strike active: Tendrils cut off at barrier, flailing in frustration
+                    ctx.beginPath();
+                    ctx.moveTo(apexX, apexY);
+                    const endTendrilX = apexX + (node.x - apexX) * 0.5 + Math.sin(state.tendrilOffset * 2 + node.id) * 20;
+                    ctx.lineTo(endTendrilX, barrierY);
+                    ctx.strokeStyle = 'rgba(255, 30, 86, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                // 4. Lateral Misdirection / Cultural Proxy War (Hijacked targeting peer)
+                if (node.state === 'hijacked' && node.targetPeer) {
+                    ctx.beginPath();
+                    ctx.moveTo(node.x, node.y);
+                    ctx.lineTo(node.targetPeer.x, node.targetPeer.y);
+                    ctx.strokeStyle = '#ffb700';
+                    ctx.lineWidth = 2.0;
+                    ctx.setLineDash([5, 5]);
+                    ctx.shadowColor = '#ffb700';
+                    ctx.shadowBlur = 8;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.shadowBlur = 0;
+                }
+            });
+
+            // 5. Strike Severance Barrier Visualization
+            if (state.strikeActive) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(0, barrierY);
+                ctx.lineTo(w, barrierY);
+                ctx.strokeStyle = '#ff1e56';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#ff1e56';
+                ctx.shadowBlur = 18;
+                ctx.stroke();
+
+                // Barrier bio-electric pulse line
+                ctx.beginPath();
+                ctx.moveTo(0, barrierY);
+                for (let x = 0; x < w; x += 15) {
+                    ctx.lineTo(x, barrierY + (Math.random() - 0.5) * 6);
+                }
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ff1e56';
+                ctx.font = '11px Orbitron, monospace';
+                ctx.textAlign = 'center';
+                ctx.letterSpacing = '2px';
+                ctx.fillText('[METABOLIC SEVERANCE: STRIKE ACTIVE]', w / 2, barrierY - 14);
+                ctx.restore();
+            }
+
+            // 6. Draw Nodes
+            state.nodes.forEach(node => {
+                ctx.save();
+                ctx.beginPath();
+                const nodeRadius = node.state === 'resistant' ? 7.5 : (node.hovered ? 8 : 5.5);
+                ctx.arc(node.x, node.y, nodeRadius, 0, Math.PI * 2);
+
+                if (node.state === 'healthy') {
+                    ctx.fillStyle = '#00ffaa';
+                    ctx.shadowColor = '#00ffaa';
+                    ctx.shadowBlur = 10;
+                } else if (node.state === 'hijacked') {
+                    ctx.fillStyle = '#ffb700';
+                    ctx.shadowColor = '#ff3300';
+                    ctx.shadowBlur = 14;
+                } else if (node.state === 'resistant') {
+                    ctx.fillStyle = '#00e5ff';
+                    ctx.shadowColor = '#00e5ff';
+                    ctx.shadowBlur = 16;
+                }
+                ctx.fill();
+
+                // Sentinel Node Orbital Ring
+                if (node.state === 'resistant') {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 12, state.tendrilOffset, state.tendrilOffset + Math.PI * 1.5);
+                    ctx.strokeStyle = 'rgba(0, 229, 255, 0.7)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                // Hijacked warning spike ring
+                if (node.state === 'hijacked') {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 11, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 183, 0, 0.6)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 4]);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            });
+
+            // 7. Draw Active Spores & Particles
+            activeSpores.forEach(spore => spore.draw(ctx));
+            state.particles.forEach(p => p.draw(ctx));
+
+            // 8. Render Apex Extractor Entity
+            renderApexParasite(ctx, apexX, apexY);
+
+            // 9. Render Floating Damage Numbers
+            damageNumbers.forEach(dn => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, dn.alpha);
+                ctx.fillStyle = dn.color;
+                ctx.font = '10px Orbitron, monospace';
+                ctx.shadowColor = dn.color;
+                ctx.shadowBlur = 6;
+                ctx.textAlign = 'center';
+                ctx.fillText(dn.text, dn.x, dn.y);
+                ctx.restore();
+            });
+        }
+
+        // Dedicated rendering for the biomechanical Apex Parasite
+        function renderApexParasite(ctx, x, y) {
+            ctx.save();
+            const healthRatio = state.parasiteHealth / 100;
+            const pulse = 1 + Math.sin(state.tendrilOffset * 3) * 0.08;
+
+            // Outer Chitinous Rotating Spikes
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(state.tendrilOffset * 0.5);
+            ctx.strokeStyle = `rgba(255, 30, 86, ${0.3 + healthRatio * 0.5})`;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate((Math.PI * 2) / 6);
+                ctx.beginPath();
+                ctx.moveTo(18 * pulse, 0);
+                ctx.lineTo(32 * pulse, 0);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Core Glow
+            const grad = ctx.createRadialGradient(x, y, 4, x, y, 26 * pulse);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, '#ff1e56');
+            grad.addColorStop(0.8, 'rgba(100, 0, 25, 0.6)');
+            grad.addColorStop(1, 'transparent');
+
+            ctx.beginPath();
+            ctx.arc(x, y, 24 * pulse, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.shadowColor = '#ff1e56';
+            ctx.shadowBlur = 22 * healthRatio;
+            ctx.fill();
+
+            // Internal Necrotic Eye / Core Aperture
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#100206';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x + Math.sin(state.tendrilOffset) * 2, y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff1e56';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Boot system
+        resizeCanvas();
+        requestAnimationFrame(tick);
+    </script>
+</body>
+</html>
